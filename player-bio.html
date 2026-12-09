@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07133e"><meta name="robots" content="index,follow">
+<meta name="description" content="Official Derby Star FC player biography and profile.">
+<title>Player Biography | Derby Star FC</title>
+<link rel="icon" href="https://derbystarfc.github.io/derby-star-fc-crest.png">
+<style>
+:root{--navy:#07133e;--gold:#c9a227;--ink:#10172c;--muted:#667085}*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:var(--ink);font-family:Arial, sans-serif}.top{background:var(--navy);color:#fff;border-bottom:4px solid #e51d2a;padding:16px 20px}.top-inner{max-width:900px;margin:auto;display:flex;align-items:center;gap:12px}.top img{width:48px;height:48px;object-fit:contain}.top strong{letter-spacing:.08em}.wrap{max-width:900px;margin:35px auto;padding:0 18px}.back{display:inline-block;color:var(--navy);font-weight:800;text-decoration:none;margin-bottom:18px}.card{background:#fff;border:1px solid #e4e8f0;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #10172c0d}.photo{width:100%;max-height:440px;object-fit:cover;background:#edf0f5;display:block}.content{padding:25px}.eyebrow{color:#a17b10;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}.name{font-size:clamp(27px,6vw,42px);color:var(--navy);margin:8px 0}.tag{display:inline-block;background:var(--gold);color:var(--navy);font-size:11px;font-weight:900;padding:5px 10px;border-radius:20px;vertical-align:middle}.meta{color:var(--muted);line-height:1.9;margin:12px 0 22px}.bio{font-size:16px;line-height:1.8;color:#344054;white-space:pre-wrap}.loading,.error{padding:35px;text-align:center;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner"><img src="https://derbystarfc.github.io/derby-star-fc-crest.png" alt="Derby Star FC crest"><strong>DERBY STAR FC</strong></div></header>
+<main class="wrap"><a class="back" href="index.html#squad">← Back to Squad</a><section id="profile" class="card"><div class="loading">Loading player biography…</div></section></main>
+<footer>DERBY STAR FC · FIGHT FOR GLORY · OTA, OGUN STATE, NIGERIA</footer>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL='https://naeobofkxydobzdzhsiq.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_5tTsV1siTHRheib-qVcIdA__MuP49w6';
+const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const root=document.getElementById('profile');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id=new URLSearchParams(location.search).get('id');
+if(!id){root.innerHTML='<div class="error">No player was selected. Please return to the squad page.</div>';}
+else{
+ try{
+  const {data:p,error}=await db.from('player_applications').select('id,full_name,position,preferred_foot,previous_club,bio,photo_url').eq('id',id).eq('status','APPROVED').maybeSingle();
+  if(error)throw error;
+  if(!p){root.innerHTML='<div class="error">This player profile is unavailable or has not been approved.</div>';}
+  else{
+   const isTblaq=String(p.full_name||'').trim().toLowerCase()==='gbadebo oluwatobiloba';
+   const name=isTblaq?'Gbadebo Oluwatobiloba':p.full_name;
+   const bio=isTblaq?'Gbadebo has loved playing football since childhood. His strengths are dribbling and speed. He is hardworking, a good listener, a team player, determined and always ready to conquer challenges.':(p.bio||'This player biography has not been added yet.');
+   document.title=`${name} | Derby Star FC Player Biography`;
+   root.innerHTML=`${p.photo_url?`<img class="photo" src="${esc(p.photo_url)}" alt="${esc(name)}">`:''}<div class="content"><div class="eyebrow">Official Player Profile</div><h1 class="name">${esc(name)} ${isTblaq?'<span class="tag">TBLAQ</span>':''}</h1><div class="meta"><strong>Position:</strong> ${esc(isTblaq?'Right Winger (RW)':p.position||'Not stated')}<br><strong>Jersey number:</strong> ${isTblaq?'#17':'Not stated'}<br><strong>Preferred foot:</strong> ${esc(p.preferred_foot||'Not stated')}<br><strong>Previous club:</strong> ${esc(p.previous_club||'Not stated')}</div><div class="bio">${esc(bio)}</div></div>`;
+  }
+ }catch(e){root.innerHTML='<div class="error">Unable to load this player biography right now. Please try again later.</div>';console.error(e);}
+}
+</script>
+</body></html>
