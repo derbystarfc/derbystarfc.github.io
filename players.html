@@ -30,9 +30,15 @@
     .fact small{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}
     .fact strong{font-size:14px}
     button{border:0;border-radius:9px;padding:13px 18px;background:var(--gold);color:#17130a;font-weight:800;cursor:pointer;font-size:14px}
-    button:hover{filter:brightness(1.08)}
-    .bio{display:none;margin-top:18px;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);line-height:1.7;color:var(--muted)}
-    .bio.open{display:block}.bio h2{color:var(--text);margin:0 0 10px;font-size:20px}.bio p{margin:0 0 12px}.bio p:last-child{margin-bottom:0}
+    .bio-toggle{margin-top:18px}
+    .bio-toggle summary{display:inline-block;list-style:none;border:0;border-radius:9px;padding:13px 18px;background:var(--gold);color:#17130a;font-weight:800;cursor:pointer;font-size:14px}
+    .bio-toggle summary::-webkit-details-marker{display:none}
+    .bio-toggle summary:hover{filter:brightness(1.08)}
+    .bio-toggle .close-label{display:none}
+    .bio-toggle[open] .open-label{display:none}
+    .bio-toggle[open] .close-label{display:inline}
+    .bio{margin-top:18px;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);line-height:1.7;color:var(--muted)}
+    .bio h2{color:var(--text);margin:0 0 10px;font-size:20px}.bio p{margin:0 0 12px}.bio p:last-child{margin-bottom:0}
     footer{text-align:center;color:#8292a7;border-top:1px solid var(--line);padding:22px 12px;font-size:12px}
     @media(max-width:640px){main{margin-top:30px}.player-card{grid-template-columns:1fr}.photo{min-height:250px;border-right:0;border-bottom:1px solid var(--line)}.photo-placeholder{max-width:190px;aspect-ratio:5/4}}
   </style>
@@ -65,40 +71,34 @@
           <div class="fact"><small>FOOTBALL NAME</small><strong>Tblaq</strong></div>
           <div class="fact"><small>CLUB</small><strong>Derby Star FC</strong></div>
         </div>
-        <button id="bioToggle" type="button" aria-expanded="false" aria-controls="playerBio">Read player bio</button>
+        <details class="bio-toggle">
+          <summary><span class="open-label">Read player bio</span><span class="close-label">Close player bio</span></summary>
+          <section class="bio" id="playerBio">
+            <h2>Player biography</h2>
+            <p>
+              Known to teammates and supporters as <strong>Tblaq</strong>, Gbadebo Oluwatobiloba
+              wears the number 17 shirt and plays as a right winger for Derby Star FC.
+            </p>
+            <p>
+              With a passion for football that dates back to childhood, Tblaq has developed
+              into a dynamic and versatile winger. Known for his pace, dribbling ability and
+              confidence in taking on defenders, he brings creativity and attacking energy
+              to the team.
+            </p>
+            <p>
+              Beyond his technical qualities, Tblaq is a hardworking and determined player.
+              He listens to instructions, values teamwork and approaches every challenge
+              with the mentality of a conqueror. He represents Derby Star FC with commitment,
+              ambition and a desire to make a difference on the pitch.
+            </p>
+          </section>
+        </details>
       </div>
     </article>
 
-    <section class="bio" id="playerBio" aria-hidden="true">
-      <h2>Player biography</h2>
-      <p>
-        Known to teammates and supporters as <strong>Tblaq</strong>, Gbadebo Oluwatobiloba
-        wears the number 17 shirt and plays as a right winger for Derby Star FC.
-      </p>
-      <p>
-        With a passion for football that dates back to childhood, Tblaq has developed
-        into a dynamic and versatile winger. Known for his pace, dribbling ability and
-        confidence in taking on defenders, he brings creativity and attacking energy
-        to the team.
-      </p>
-      <p>
-        Beyond his technical qualities, Tblaq is a hardworking and determined player.
-        He listens to instructions, values teamwork and approaches every challenge
-        with the mentality of a conqueror. He represents Derby Star FC with commitment,
-        ambition and a desire to make a difference on the pitch.
-      </p>
-    </section>
+
   </main>
   <footer>© Derby Star FC · Ota, Ogun State, Nigeria</footer>
-  <script>
-    const bioToggle=document.getElementById('bioToggle');
-    const playerBio=document.getElementById('playerBio');
-    bioToggle.addEventListener('click',()=>{
-      const isOpen=playerBio.classList.toggle('open');
-      bioToggle.textContent=isOpen?'Close player bio':'Read player bio';
-      bioToggle.setAttribute('aria-expanded',String(isOpen));
-      playerBio.setAttribute('aria-hidden',String(!isOpen));
-    });
-  </script>
+
 </body>
 </html>
