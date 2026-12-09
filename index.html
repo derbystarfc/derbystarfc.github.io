@@ -530,6 +530,17 @@ td:first-child{font-weight:800;color:#07133e}
 .update-discipline strong { color:#facc15; }
 @media(max-width:480px) { .update-name-grid { gap:6px; } .update-name-grid span { font-size:11px; padding:7px; } .update-detail-block { padding:11px; } }
 
+
+/* PLAYER MATCH STATISTICS */
+.player-stats-table{min-width:760px}
+.player-stats-table th,.player-stats-table td{padding:11px 10px;text-align:center;font-size:12px}
+.player-stats-table th:first-child,.player-stats-table td:first-child{text-align:left}
+.player-stats-table td:first-child{white-space:nowrap}
+.player-stats-download{border:0;border-radius:5px;background:#e51d2a;color:#fff;padding:9px 11px;font:800 11px Arial,sans-serif;cursor:pointer;white-space:nowrap}
+.player-stats-download:disabled{opacity:.55;cursor:wait}
+.player-stats-empty{background:#fff;border:1px solid #e4e8f0;border-radius:10px;padding:20px;color:#667085;line-height:1.6}
+.player-stats-help{font-size:12px;color:#667085;line-height:1.6;margin-top:12px}
+
 </style>  <link rel="sitemap" type="application/xml" href="https://derbystarfc.github.io/Derbystarfc/sitemap.xml">
 </head>
 <body>
@@ -544,6 +555,7 @@ td:first-child{font-weight:800;color:#07133e}
 <a href="#training">Training Schedule</a>
 <a href="coach.html">Meet Our Coach</a>
 <a href="#fixtures">Match Centre</a>
+<a href="#player-stats">Player Stats</a>
 <a href="#news">News &amp; Media</a>
 <a class="nav-cta" href="#join">Join the Team</a>
 
@@ -631,6 +643,21 @@ td:first-child{font-weight:800;color:#07133e}
 </div>
 <p class="stats-note">Statistics reflect Derby Star FC's three recorded matches, updated after the 4–0 victory against CWAY FC on 8 December 2026.</p>
 </section>
+
+<section class="wrap" id="player-stats">
+  <div class="section-head">
+    <div>
+      <div class="kicker">PLAYER PERFORMANCE</div>
+      <h2>Player Statistics</h2>
+    </div>
+    <p>Match-by-match records and career totals.</p>
+  </div>
+  <div id="playerStatsContent" aria-live="polite">
+    <div class="player-stats-empty">Loading player statistics…</div>
+  </div>
+  <p class="player-stats-help">Each player’s PDF contains their match records and cumulative totals.</p>
+</section>
+
 <section class="wrap" id="fixtures"><div class="section-head"><div><div class="kicker">MATCH CENTRE</div><h2>Fixtures & results</h2></div></div><div class="grid"><div class="panel">
   <h3>Upcoming fixtures</h3>
   <div class="club-news-carousel" id="upcomingFixturesCarousel" aria-label="Upcoming fixtures carousel">
@@ -1307,5 +1334,119 @@ if(form) form.addEventListener('submit',async e=>{
 const menuToggle=document.getElementById('menuToggle'),mainNav=document.getElementById('mainNav');
 menuToggle?.addEventListener('click',()=>{const open=mainNav.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));menuToggle.textContent=open?'✕':'☰'});
 mainNav?.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{mainNav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.textContent='☰'}));
-loadApproved();
+
+async function loadPlayerStats(){
+ const target=document.getElementById('playerStatsContent');
+ if(!target) return;
+ if(!db){
+  target.innerHTML='<div class="player-stats-empty">Player statistics are not available yet.</div>';
+  return;
+ }
+ const {data,error}=await db.from('player_match_stats')
+  .select('id,player_application_id,match_date,opponent,appearance,goals,assists,clean_sheets,yellow_cards,red_cards')
+  .order('match_date',{ascending:false});
+ if(error){
+  console.error('Player statistics:',error);
+  target.innerHTML='<div class="player-stats-empty">Player statistics could not be loaded. Please check the player statistics table setup.</div>';
+  return;
+ }
+ const approvedById=new Map(approvedPlayers.map(p=>[String(p.id),p]));
+ const grouped=new Map();
+ (data||[]).forEach(row=>{
+  const player=approvedById.get(String(row.player_application_id));
+  if(!player) return;
+  if(!grouped.has(String(row.player_application_id))) grouped.set(String(row.player_application_id),{player,rows:[]});
+  grouped.get(String(row.player_application_id)).rows.push(row);
+ });
+ const records=Array.from(grouped.values()).sort((a,b)=>String(a.player.full_name||'').localeCompare(String(b.player.full_name||'')));
+ if(!records.length){
+  target.innerHTML='<div class="player-stats-empty">No player statistics have been recorded yet.</div>';
+  return;
+ }
+ const totals=rows=>({
+  appearances:rows.filter(r=>r.appearance===true).length,
+  goals:rows.reduce((n,r)=>n+(Number(r.goals)||0),0),
+  assists:rows.reduce((n,r)=>n+(Number(r.assists)||0),0),
+  clean_sheets:rows.reduce((n,r)=>n+(Number(r.clean_sheets)||0),0),
+  yellow_cards:rows.reduce((n,r)=>n+(Number(r.yellow_cards)||0),0),
+  red_cards:rows.reduce((n,r)=>n+(Number(r.red_cards)||0),0)
+ });
+ target.innerHTML='<div class="table-wrap"><table class="player-stats-table"><thead><tr><th>Player</th><th>Apps</th><th>Goals</th><th>Assists</th><th>Clean sheets</th><th>Yellow</th><th>Red</th><th>PDF</th></tr></thead><tbody>'+
+ records.map(({player,rows})=>{
+  const t=totals(rows);
+  return `<tr><td>${esc(player.full_name)}</td><td>${t.appearances}</td><td>${t.goals}</td><td>${t.assists}</td><td>${t.clean_sheets}</td><td>${t.yellow_cards}</td><td>${t.red_cards}</td><td><button class="player-stats-download" type="button" data-player-stats-pdf="${esc(player.id)}">DOWNLOAD PDF</button></td></tr>`;
+ }).join('')+'</tbody></table></div>';
+
+ target.querySelectorAll('[data-player-stats-pdf]').forEach(button=>{
+  button.addEventListener('click',async()=>{
+   const record=grouped.get(String(button.dataset.playerStatsPdf));
+   if(!record) return;
+   const original=button.textContent;
+   button.disabled=true;button.textContent='PREPARING…';
+   try{
+    const module=await import('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm');
+    const PDF=module.jsPDF;
+    const doc=new PDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const playerName=String(record.player.full_name||'Player');
+    const rows=[...record.rows].sort((a,b)=>String(a.match_date||'').localeCompare(String(b.match_date||'')));
+    const t=totals(rows);
+    const navy=[7,19,62],red=[229,29,42],muted=[100,116,139];
+    const pageWidth=210, left=15, right=195;
+    const dateText=value=>value?new Date(value+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—';
+    const addHeader=()=>{
+     doc.setFillColor(...navy);doc.rect(0,0,pageWidth,34,'F');
+     doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(17);
+     doc.text('DERBY STAR FC',left,15);
+     doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text('PLAYER PERFORMANCE STATEMENT',left,23);
+     doc.setTextColor(...navy);doc.setFont('helvetica','bold');doc.setFontSize(14);
+     doc.text(playerName,left,45);
+     doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...muted);
+     doc.text('Match-by-match record and cumulative totals',left,52);
+    };
+    addHeader();
+    doc.setFillColor(246,248,252);doc.roundedRect(left,60,180,30,2,2,'F');
+    const summary=[['APPEARANCES',t.appearances],['GOALS',t.goals],['ASSISTS',t.assists],['CLEAN SHEETS',t.clean_sheets],['YELLOW CARDS',t.yellow_cards],['RED CARDS',t.red_cards]];
+    const cellW=30;
+    summary.forEach((item,i)=>{
+     const x=left+(i%6)*cellW;
+     doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(...muted);doc.text(item[0],x+2,70);
+     doc.setFontSize(15);doc.setTextColor(...navy);doc.text(String(item[1]),x+2,81);
+    });
+    let y=103;
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...navy);doc.text('MATCH RECORDS',left,y);
+    y+=8;
+    const cols=[left,left+28,left+91,left+108,left+123,left+140,left+158,left+174];
+    const headers=['DATE','OPPONENT','APP','G','A','CS','YC','RC'];
+    doc.setFillColor(...navy);doc.rect(left,y-5,180,9,'F');
+    doc.setTextColor(255,255,255);doc.setFontSize(7);
+    headers.forEach((h,i)=>doc.text(h,cols[i]+1,y));
+    y+=9;
+    rows.forEach((r,index)=>{
+     if(y>278){doc.addPage();addHeader();y=67;}
+     if(index%2===0){doc.setFillColor(246,248,252);doc.rect(left,y-5,180,8,'F');}
+     doc.setTextColor(30,41,59);doc.setFont('helvetica','normal');doc.setFontSize(7);
+     const values=[dateText(r.match_date),String(r.opponent||'—').slice(0,31),r.appearance?'Yes':'No',Number(r.goals)||0,Number(r.assists)||0,Number(r.clean_sheets)||0,Number(r.yellow_cards)||0,Number(r.red_cards)||0];
+     values.forEach((v,i)=>doc.text(String(v),cols[i]+1,y));
+     y+=8;
+    });
+    y+=7;
+    if(y>275){doc.addPage();addHeader();y=67;}
+    doc.setDrawColor(220,225,235);doc.line(left,y,right,y);y+=8;
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...navy);
+    doc.text('CAREER TOTALS',left,y);
+    doc.setFont('helvetica','normal');doc.setFontSize(8);
+    doc.text(`Apps: ${t.appearances}   Goals: ${t.goals}   Assists: ${t.assists}   Clean sheets: ${t.clean_sheets}   Yellow: ${t.yellow_cards}   Red: ${t.red_cards}`,left,y+7);
+    doc.setFontSize(7);doc.setTextColor(...muted);
+    doc.text('DERBY STAR FC · FIGHT FOR GLORY',left,289);
+    doc.text('Generated from recorded match statistics',right,289,{align:'right'});
+    const safeName=playerName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'player';
+    doc.save(`derby-star-fc-${safeName}-statistics.pdf`);
+   }catch(err){
+    console.error(err);alert('Unable to create the PDF. Please try again when your internet connection is available.');
+   }finally{button.disabled=false;button.textContent=original;}
+  });
+ });
+}
+
+loadApproved().then(loadPlayerStats);
 </script></body></html>
