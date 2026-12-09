@@ -1420,7 +1420,7 @@ document.getElementById('downloadPlayerStatement')?.addEventListener('click',asy
 async function verifyManager(){
  const {data:{user}}=await db.auth.getUser();
  if(!user){authorizedManager=false;return false;}
- const {data,error}=await db.from('authorized_managers').select('user_id').eq('user_id',user.id).eq('active',true).maybeSingle();
+ const {data,error}=await db.from('manager_users').select('user_id').eq('user_id',user.id).maybeSingle();
  if(error||!data){authorizedManager=false;await db.auth.signOut();return false;}
  authorizedManager=true;return true;
 }
@@ -1428,7 +1428,7 @@ managerLogin?.addEventListener('submit',async e=>{
  e.preventDefault();if(!db){managerStatus.textContent='Database is not configured.';return;}
  const btn=managerLogin.querySelector('button[type="submit"]');btn.disabled=true;managerStatus.textContent='Checking manager access…';
  try{const {error}=await db.auth.signInWithPassword({email:document.getElementById('statsManagerEmail').value.trim(),password:document.getElementById('statsManagerPassword').value});if(error)throw error;
-  if(!await verifyManager())throw new Error('This account is not listed as an active Derby Star FC manager.');
+  if(!await verifyManager())throw new Error('This account is not listed as a Derby Star FC manager.');
   managerStatus.textContent='AUTHORIZED MANAGER — you can now enter match records.';recordForm.classList.remove('hidden');managerSignOut.classList.remove('hidden');btn.classList.add('hidden');
  }catch(err){managerStatus.textContent=err.message||'Manager sign-in failed.';await db.auth.signOut();}finally{btn.disabled=false;}
 });
