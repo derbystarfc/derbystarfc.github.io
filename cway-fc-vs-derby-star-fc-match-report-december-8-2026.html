@@ -3,79 +3,410 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="description" content="Derby Star FC defeated CWAY FC 4–0 on 8 December 2026. Official full-time result, goals, assists and team line-up.">
-  <link rel="canonical" href="https://derbystarfc.github.io/cway-fc-vs-derby-star-fc-match-report-december-8-2026.html">
-  <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Derby Star FC">
-  <meta property="og:title" content="CWAY FC 0–4 Derby Star FC | Full Match Report">
-  <meta property="og:description" content="Derby Star FC secured a 4–0 win over CWAY FC on 8 December 2026.">
-  <meta property="og:url" content="https://derbystarfc.github.io/cway-fc-vs-derby-star-fc-match-report-december-8-2026.html">
-  <meta name="twitter:card" content="summary">
-  <title>CWAY FC 0–4 Derby Star FC | Full Match Report</title>
-  <script type="application/ld+json">
-  {
-    "@context":"https://schema.org",
-    "@type":"SportsEvent",
-    "name":"CWAY FC vs Derby Star FC",
-    "startDate":"2026-12-08T07:00:00+01:00",
-    "location":{"@type":"Place","name":"Arsenal Field, Oloko Obasanjo","address":{"@type":"PostalAddress","addressLocality":"Ota","addressRegion":"Ogun State","addressCountry":"NG"}},
-    "homeTeam":{"@type":"SportsTeam","name":"CWAY FC"},
-    "awayTeam":{"@type":"SportsTeam","name":"Derby Star FC"},
-    "description":"Final score: CWAY FC 0, Derby Star FC 4."
-  }
-  </script>
+  <meta name="theme-color" content="#08143d">
+  <meta name="description" content="CWAY FC 0–4 Derby Star FC — full-time match report, Tuesday 8 December 2026.">
+  <title>CWAY FC 0–4 Derby Star FC | Match Report</title>
   <style>
+    :root{
+      --navy:#08143d;
+      --navy-2:#0d1d50;
+      --navy-3:#14275f;
+      --gold:#f0c94b;
+      --gold-soft:#f8dfa0;
+      --white:#f8faff;
+      --muted:#b8c4e2;
+      --line:rgba(240,201,75,.25);
+      --panel:rgba(255,255,255,.045);
+      --shadow:0 18px 50px rgba(0,0,0,.24);
+    }
     *{box-sizing:border-box}
-    body{margin:0;background:#07133e;color:#fff;font-family:Arial,sans-serif;line-height:1.55}
-    header{background:#050d2b;color:#f5cf42;padding:18px 20px;border-bottom:3px solid #f5cf42}
-    header a{color:#f5cf42;text-decoration:none;font-weight:900;letter-spacing:.06em}
-    main{max-width:850px;margin:28px auto;padding:0 16px}
-    article{background:#0b1b50;border:1px solid #26396f;border-radius:10px;padding:clamp(18px,4vw,32px)}
-    .kicker{text-align:center;color:#f5cf42;font-weight:900;font-size:13px;letter-spacing:.16em}
-    h1{text-align:center;color:#f5cf42;line-height:1.2;font-size:clamp(27px,5vw,40px);margin:12px 0}
-    .date{text-align:center;color:#fff;font-weight:700;margin:0 0 18px}
-    .score{font-size:clamp(30px,7vw,48px);font-weight:950;color:#f5cf42;text-align:center;margin:18px 0}
-    .details{background:#07133e;border-left:4px solid #f5cf42;padding:13px 17px;border-radius:6px;color:#fff}
-    h2{color:#f5cf42;margin:28px 0 12px;font-size:19px;letter-spacing:.04em;border-bottom:1px solid #53618b;padding-bottom:7px}
-    ol,ul{padding-left:24px;margin:8px 0;color:#fff}
-    li{padding:4px 0}
-    .motm{color:#f5cf42;font-weight:800}
-    .back{display:inline-block;margin-top:24px;background:#f5cf42;color:#07133e;text-decoration:none;padding:11px 17px;border-radius:5px;font-weight:900}
-    footer{text-align:center;padding:24px;color:#c3cbe0;font-size:13px}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      color:var(--white);
+      background:
+        radial-gradient(ellipse at 85% 0%,rgba(40,70,150,.28),transparent 38rem),
+        linear-gradient(145deg,#060d29 0%,var(--navy) 52%,#09163f 100%);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+      line-height:1.55;
+    }
+    a{color:inherit}
+    .topbar{
+      border-bottom:1px solid var(--line);
+      background:rgba(5,12,37,.55);
+    }
+    .topbar-inner{
+      width:min(1040px,calc(100% - 36px));
+      min-height:76px;
+      margin:auto;
+      display:flex;
+      align-items:center;
+      gap:15px;
+    }
+    .crest{
+      width:52px;height:52px;object-fit:contain;flex:0 0 auto;
+    }
+    .club-name{
+      margin:0;
+      font-size:clamp(15px,2.2vw,20px);
+      line-height:1.15;
+      letter-spacing:.09em;
+      font-weight:900;
+    }
+    .club-motto{
+      margin:4px 0 0;
+      color:var(--gold);
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:.28em;
+      text-transform:uppercase;
+    }
+    .top-spacer{flex:1}
+    .top-tag{
+      color:var(--muted);
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+    }
+    main{width:min(900px,calc(100% - 32px));margin:38px auto 58px}
+    .report-shell{
+      overflow:hidden;
+      border:1px solid rgba(240,201,75,.2);
+      border-radius:18px;
+      background:linear-gradient(160deg,rgba(19,38,91,.94),rgba(8,20,61,.98) 48%);
+      box-shadow:var(--shadow);
+    }
+    .report-head{
+      padding:28px 28px 23px;
+      text-align:center;
+      border-bottom:1px solid var(--line);
+      background:linear-gradient(120deg,rgba(240,201,75,.07),transparent 55%);
+    }
+    .eyebrow{
+      margin:0 0 8px;
+      color:var(--gold);
+      font-size:11px;
+      font-weight:900;
+      letter-spacing:.23em;
+      text-transform:uppercase;
+    }
+    h1{
+      margin:0;
+      font-size:clamp(23px,4vw,34px);
+      line-height:1.15;
+      letter-spacing:.035em;
+      text-transform:uppercase;
+    }
+    .date{
+      margin:10px 0 0;
+      color:var(--muted);
+      font-size:13px;
+      font-weight:600;
+    }
+    .content{padding:25px 28px 30px}
+    .scoreboard{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+      align-items:center;
+      gap:14px;
+      padding:20px 18px;
+      border:1px solid rgba(240,201,75,.34);
+      border-radius:13px;
+      background:rgba(4,12,39,.42);
+    }
+    .team{
+      font-size:clamp(13px,2.4vw,18px);
+      font-weight:900;
+      letter-spacing:.035em;
+      text-transform:uppercase;
+      overflow-wrap:anywhere;
+    }
+    .team:last-child{text-align:right}
+    .score{
+      color:var(--gold);
+      font-size:clamp(30px,6vw,48px);
+      font-weight:950;
+      letter-spacing:.035em;
+      line-height:1;
+      white-space:nowrap;
+    }
+    .status-line{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:8px;
+      margin:14px 0 22px;
+      color:var(--gold-soft);
+      font-size:10px;
+      font-weight:900;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+    }
+    .status-line:before,.status-line:after{
+      content:"";height:1px;width:34px;background:var(--gold);opacity:.7;
+    }
+    .match-facts{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:10px;
+      margin-bottom:27px;
+    }
+    .fact{
+      min-width:0;
+      padding:13px 14px;
+      border:1px solid rgba(255,255,255,.09);
+      border-radius:10px;
+      background:var(--panel);
+    }
+    .fact-label{
+      display:block;
+      margin-bottom:4px;
+      color:var(--gold);
+      font-size:9px;
+      font-weight:900;
+      letter-spacing:.13em;
+      text-transform:uppercase;
+    }
+    .fact-value{
+      display:block;
+      color:var(--white);
+      font-size:12px;
+      font-weight:650;
+      line-height:1.45;
+      overflow-wrap:anywhere;
+    }
+    .section{
+      margin-top:24px;
+      padding:20px;
+      border:1px solid rgba(255,255,255,.09);
+      border-radius:12px;
+      background:var(--panel);
+    }
+    .section-heading{
+      display:flex;
+      align-items:center;
+      gap:11px;
+      margin:0 0 15px;
+      padding-bottom:11px;
+      border-bottom:1px solid var(--line);
+      color:var(--gold);
+      font-size:14px;
+      font-weight:900;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+    }
+    .section-heading:before{
+      content:"";
+      width:4px;height:19px;
+      border-radius:4px;
+      background:var(--gold);
+      flex:0 0 auto;
+    }
+    .lineup{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:0 22px;
+      margin:0;
+      padding:0;
+      list-style:none;
+      counter-reset:players;
+    }
+    .lineup li{
+      counter-increment:players;
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      min-width:0;
+      padding:8px 0;
+      border-bottom:1px solid rgba(255,255,255,.055);
+      color:#f1f4ff;
+      font-size:13px;
+      font-weight:600;
+      overflow-wrap:anywhere;
+    }
+    .lineup li:before{
+      content:counter(players,decimal-leading-zero);
+      color:var(--gold);
+      font-size:10px;
+      font-weight:900;
+      padding-top:2px;
+      flex:0 0 22px;
+    }
+    .role{
+      display:inline-block;
+      margin-left:4px;
+      color:var(--muted);
+      font-size:10px;
+      font-weight:800;
+    }
+    .motm{
+      display:inline-block;
+      margin:5px 0 0;
+      color:var(--gold);
+      font-size:9px;
+      font-weight:900;
+      letter-spacing:.08em;
+    }
+    .goal-list,.assist-list,.sub-list{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:8px 18px;
+      margin:0;
+      padding:0;
+      list-style:none;
+    }
+    .goal-list li,.assist-list li,.sub-list li{
+      padding:7px 0;
+      border-bottom:1px solid rgba(255,255,255,.055);
+      color:#edf1ff;
+      font-size:12px;
+      overflow-wrap:anywhere;
+    }
+    .goal-list strong{color:var(--gold)}
+    .discipline{
+      margin:20px 0 0;
+      padding:12px 14px;
+      border-left:3px solid var(--gold);
+      border-radius:0 8px 8px 0;
+      background:rgba(240,201,75,.07);
+      color:var(--muted);
+      font-size:11px;
+    }
+    .discipline strong{color:var(--gold)}
+    .report-footer{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      padding:15px 28px;
+      border-top:1px solid var(--line);
+      color:var(--gold);
+      font-size:10px;
+      font-weight:900;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+    }
+    .back-link{
+      color:var(--muted);
+      font-size:10px;
+      letter-spacing:.05em;
+      text-decoration:none;
+    }
+    .back-link:hover{color:var(--gold)}
+    @media(max-width:640px){
+      main{margin:20px auto 34px;width:min(100% - 22px,900px)}
+      .topbar-inner{width:calc(100% - 26px);min-height:66px}
+      .crest{width:44px;height:44px}
+      .top-tag{display:none}
+      .report-head{padding:22px 16px 18px}
+      .content{padding:17px 14px 20px}
+      .scoreboard{gap:7px;padding:17px 10px}
+      .team{font-size:11px}
+      .score{font-size:34px}
+      .match-facts{grid-template-columns:1fr 1fr}
+      .fact:last-child{grid-column:1/-1}
+      .section{padding:15px 13px;margin-top:17px}
+      .lineup{grid-template-columns:1fr;gap:0}
+      .goal-list,.assist-list,.sub-list{grid-template-columns:1fr}
+      .report-footer{padding:13px 15px;flex-wrap:wrap}
+    }
+    @media print{
+      body{background:#fff;color:#111}
+      .topbar,.report-shell{box-shadow:none}
+      .report-shell{border:1px solid #aaa}
+      .back-link{display:none}
+    }
   </style>
 </head>
 <body>
-  <header><a href="index.html">DERBY STAR FC · FIGHT FOR GLORY</a></header>
-  <main><article>
-    <div class="kicker">FULL-TIME · MATCH REPORT</div>
-    <p class="date">Tuesday, 8 December 2026</p>
-    <div class="score">CWAY FC&nbsp; 0 – 4&nbsp; DERBY STAR FC</div>
-    <div class="details"><strong>Competition:</strong> Club match<br><strong>Kick-off:</strong> 7:00 AM<br><strong>Venue:</strong> Arsenal Field, Oloko Obasanjo, Ota, Ogun State</div>
-    <h2>DERBY STAR FC — STARTING XI</h2>
-    <ol>
-      <li>AYOKUNLE STEPHEN OLUWASEUN (GK) <span class="motm">— MAN OF THE MATCH</span></li>
-      <li>AKINTUNDE IDOWU</li>
-      <li>IKUDAISI OLAMILEKAN (C)</li>
-      <li>TAJUDEEN OLALEKAN</li>
-      <li>ADEYEMI</li>
-      <li>OLAGBENRO WASIU</li>
-      <li>GBADEBO OLUWATOBILOBA</li>
-      <li>IRETUNDE ODUNAYO</li>
-    </ol>
-    <h2>GOALS &amp; ASSISTS</h2>
-    <ol>
-      <li><strong>25′ — GBADEBO OLUWATOBILOBA</strong> <span> (Assist: ADEYEMI)</span></li>
-      <li><strong>33′ — IRETUNDE ODUNAYO</strong> <span> (Assist: USMAN)</span></li>
-      <li><strong>40′ — OLAGBENRO WASIU</strong> <span> (Assist: OLALEKAN)</span></li>
-      <li><strong>55′ — OLAGBENRO WASIU</strong> <span> (Assist: Unrecorded)</span></li>
-    </ol>
-    <h2>SUBSTITUTES</h2>
-    <ul><li>MESHACK TOMS</li><li>AYODEJI OLAMILEKAN</li><li>OLUSOJI EMMANUEL</li><li>ADERIBIGBE SAMUEL</li><li>AYOOLA PRUDENT</li><li>MIRACLE EMEKA</li></ul>
-    <h2>DISCIPLINE</h2>
-    <p>No yellow or red cards recorded.</p>
-    <a class="back" href="index.html">BACK TO DERBY STAR FC</a>
-  </article></main>
-  <footer>Official Derby Star FC website · Ota, Ogun State, Nigeria</footer>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <img class="crest" src="derby-star-fc-crest.png" alt="Derby Star FC crest" onerror="this.style.display='none'">
+      <div>
+        <p class="club-name">DERBY STAR FC</p>
+        <p class="club-motto">Fight for Glory</p>
+      </div>
+      <div class="top-spacer"></div>
+      <span class="top-tag">Official Match Centre</span>
+    </div>
+  </header>
+
+  <main>
+    <article class="report-shell">
+      <header class="report-head">
+        <p class="eyebrow">Full-time · Match report</p>
+        <h1>CWAY FC vs Derby Star FC</h1>
+        <p class="date">Tuesday, 8 December 2026</p>
+      </header>
+
+      <div class="content">
+        <div class="scoreboard" aria-label="CWAY FC 0, Derby Star FC 4">
+          <div class="team">CWAY FC</div>
+          <div class="score">0 – 4</div>
+          <div class="team">Derby Star FC</div>
+        </div>
+        <div class="status-line">Derby Star FC · Full-time</div>
+
+        <section class="match-facts" aria-label="Match information">
+          <div class="fact">
+            <span class="fact-label">Competition</span>
+            <span class="fact-value">Club match</span>
+          </div>
+          <div class="fact">
+            <span class="fact-label">Kick-off</span>
+            <span class="fact-value">7:00 AM</span>
+          </div>
+          <div class="fact">
+            <span class="fact-label">Venue</span>
+            <span class="fact-value">Arsenal Field, Oloko Obasanjo, Ota, Ogun State</span>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2 class="section-heading">Derby Star FC · Starting XI</h2>
+          <ol class="lineup">
+            <li><span>AYOKUNLE STEPHEN OLUWASEUN <span class="role">(GK)</span><br><span class="motm">MAN OF THE MATCH</span></span></li>
+            <li><span>AKINTUNDE IDOWU</span></li>
+            <li><span>IKUDAISI OLAMILEKAN <span class="role">(C)</span></span></li>
+            <li><span>TAJUDEEN OLALEKAN</span></li>
+            <li><span>ADEYEMI</span></li>
+            <li><span>OLAGBENRO WASIU</span></li>
+            <li><span>GBADEBO OLUWATOBILOBA</span></li>
+            <li><span>IRETUNDE ODUNAYO</span></li>
+          </ol>
+        </section>
+
+        <section class="section">
+          <h2 class="section-heading">Goals &amp; assists</h2>
+          <ul class="goal-list">
+            <li><strong>25'</strong> · GBADEBO OLUWATOBILOBA<br><span class="role">Assist: ADEYEMI</span></li>
+            <li><strong>33'</strong> · IRETUNDE ODUNAYO<br><span class="role">Assist: USMAN</span></li>
+            <li><strong>40'</strong> · OLAGBENRO WASIU<br><span class="role">Assist: OLALEKAN</span></li>
+            <li><strong>55'</strong> · OLAGBENRO WASIU<br><span class="role">Assist: Not listed</span></li>
+          </ul>
+        </section>
+
+        <section class="section">
+          <h2 class="section-heading">Substitutes</h2>
+          <ul class="sub-list">
+            <li>MESHACK TOMS</li>
+            <li>AYODEJI OLAMILEKAN</li>
+            <li>OLUSOJI EMMANUEL</li>
+            <li>ADERIBIGBE SAMUEL</li>
+            <li>AYOOLA PRUDENT</li>
+            <li>MIRACLE EMEKA</li>
+          </ul>
+        </section>
+
+        <p class="discipline"><strong>Discipline:</strong> No yellow or red cards recorded.</p>
+      </div>
+
+      <footer class="report-footer">
+        <span>Fight for Glory</span>
+        <a class="back-link" href="index.html#news">← Back to club website</a>
+      </footer>
+    </article>
+  </main>
 </body>
 </html>
