@@ -1383,10 +1383,10 @@ function fillPlayerSelectors(){
 function renderPlayerStatement(player,rows){
  selectedPlayerRecords=rows||[];
  const totals={appearances:0,goals:0,assists:0,clean_sheets:0,yellow_cards:0,red_cards:0};
- selectedPlayerRecords.forEach(r=>{Object.keys(totals).forEach(k=>totals[k]+=Number(r[k]||0));});
+ selectedPlayerRecords.forEach(r=>{totals.appearances += r.appearance ? 1 : 0; ['goals','assists','clean_sheets','yellow_cards','red_cards'].forEach(k=>totals[k]+=Number(r[k]||0));});
  document.getElementById('playerCareerTotals').innerHTML=statsLabels.map(([key,label])=>`<div class="stat-tile"><strong>${totals[key]}</strong><span>${label}</span></div>`).join('');
  const tbody=document.querySelector('#playerMatchHistory tbody');
- tbody.innerHTML=selectedPlayerRecords.length?selectedPlayerRecords.map(r=>`<tr><td>${esc(r.match_date)}</td><td>${esc(r.opponent)}</td><td>${r.appearances?'1':'0'}</td><td>${Number(r.goals||0)}</td><td>${Number(r.assists||0)}</td><td>${Number(r.clean_sheets||0)}</td><td>${Number(r.yellow_cards||0)}</td><td>${Number(r.red_cards||0)}</td></tr>`).join(''):'<tr><td colspan="8">No match records have been entered for this player yet.</td></tr>';
+ tbody.innerHTML=selectedPlayerRecords.length?selectedPlayerRecords.map(r=>`<tr><td>${esc(r.match_date)}</td><td>${esc(r.opponent)}</td><td>${r.appearance?'1':'0'}</td><td>${Number(r.goals||0)}</td><td>${Number(r.assists||0)}</td><td>${Number(r.clean_sheets||0)}</td><td>${Number(r.yellow_cards||0)}</td><td>${Number(r.red_cards||0)}</td></tr>`).join(''):'<tr><td colspan="8">No match records have been entered for this player yet.</td></tr>';
  document.getElementById('downloadPlayerStatement').disabled=!player;
  window.currentStatementPlayer=player||null;
 }
@@ -1394,14 +1394,14 @@ async function loadPlayerStatement(){
  const id=statsPlayerSelect?.value;
  const player=approvedPlayers.find(p=>String(p.id)===String(id));
  if(!id||!player){renderPlayerStatement(null,[]);return;}
- const {data,error}=await db.from('player_match_stats').select('match_date,opponent,venue,appearances,goals,assists,clean_sheets,yellow_cards,red_cards').eq('player_id',id).order('match_date',{ascending:true});
+ const {data,error}=await db.from('player_match_stats').select('match_date,opponent,appearance,goals,assists,clean_sheets,yellow_cards,red_cards').eq('player_application_id',id).order('match_date',{ascending:true});
  if(error){console.error(error);alert('Could not load this player’s match records. Please check the database setup.');return;}
  renderPlayerStatement(player,data||[]);
 }
 statsPlayerSelect?.addEventListener('change',loadPlayerStatement);
 document.getElementById('downloadPlayerStatement')?.addEventListener('click',async()=>{
  const player=window.currentStatementPlayer;if(!player)return;
- const {data,error}=await db.from('player_match_stats').select('match_date,opponent,venue,appearances,goals,assists,clean_sheets,yellow_cards,red_cards').eq('player_id',player.id).order('match_date',{ascending:true});
+ const {data,error}=await db.from('player_match_stats').select('match_date,opponent,appearance,goals,assists,clean_sheets,yellow_cards,red_cards').eq('player_application_id',player.id).order('match_date',{ascending:true});
  if(error){alert('Unable to prepare the PDF statement.');return;}
  const {jsPDF}=await import('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm');
  const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
@@ -1411,8 +1411,8 @@ document.getElementById('downloadPlayerStatement')?.addEventListener('click',asy
  const widths=[27,65,14,18,20,29,19,16,27];let x=14,y=52;
  pdf.setFillColor(229,29,42);pdf.setTextColor(255,255,255);pdf.setFontSize(8);headers.forEach((h,i)=>{pdf.rect(x,y,widths[i],9,'F');pdf.text(h,x+2,y+6);x+=widths[i];});
  y+=9;pdf.setTextColor(30,40,60);pdf.setFontSize(8);
- let runningGoals=0;(data||[]).forEach((r,index)=>{if(y>185){pdf.addPage();y=20;}runningGoals+=Number(r.goals||0);x=14;if(index%2===0){pdf.setFillColor(244,246,250);pdf.rect(14,y,235,8,'F');}const vals=[r.match_date,r.opponent,r.appearances?'1':'0',String(r.goals||0),String(r.assists||0),String(r.clean_sheets||0),String(r.yellow_cards||0),String(r.red_cards||0),String(runningGoals)];vals.forEach((v,i)=>{pdf.text(String(v??'').slice(0,32),x+2,y+5.5);x+=widths[i];});y+=8;});
- const totalKeys=['appearances','goals','assists','clean_sheets','yellow_cards','red_cards'];const totals={};totalKeys.forEach(k=>totals[k]=(data||[]).reduce((a,r)=>a+Number(r[k]||0),0));
+ let runningGoals=0;(data||[]).forEach((r,index)=>{if(y>185){pdf.addPage();y=20;}runningGoals+=Number(r.goals||0);x=14;if(index%2===0){pdf.setFillColor(244,246,250);pdf.rect(14,y,235,8,'F');}const vals=[r.match_date,r.opponent,r.appearance?'1':'0',String(r.goals||0),String(r.assists||0),String(r.clean_sheets||0),String(r.yellow_cards||0),String(r.red_cards||0),String(runningGoals)];vals.forEach((v,i)=>{pdf.text(String(v??'').slice(0,32),x+2,y+5.5);x+=widths[i];});y+=8;});
+ const totals={appearances:(data||[]).filter(r=>r.appearance===true).length,goals:0,assists:0,clean_sheets:0,yellow_cards:0,red_cards:0};['goals','assists','clean_sheets','yellow_cards','red_cards'].forEach(k=>totals[k]=(data||[]).reduce((a,r)=>a+Number(r[k]||0),0));
  if(y>175){pdf.addPage();y=20;}y+=8;pdf.setFontSize(10);pdf.setTextColor(7,19,62);pdf.text('CAREER TOTALS',14,y);y+=7;pdf.setFontSize(8);pdf.text(`Appearances: ${totals.appearances}   Goals: ${totals.goals}   Assists: ${totals.assists}   Clean sheets: ${totals.clean_sheets}   Yellow cards: ${totals.yellow_cards}   Red cards: ${totals.red_cards}`,14,y);
  pdf.setFontSize(7);pdf.setTextColor(100,110,125);pdf.text('Official player performance record — Derby Star FC',14,200);
  pdf.save(`Derby-Star-FC-${player.full_name.replace(/[^a-z0-9]+/gi,'-')}-match-statement.pdf`);
@@ -1437,9 +1437,8 @@ recordForm?.addEventListener('submit',async e=>{
  e.preventDefault();if(!authorizedManager||!await verifyManager()){managerStatus.textContent='Manager authorization expired. Sign in again.';recordForm.classList.add('hidden');return;}
  const btn=recordForm.querySelector('button[type="submit"]');btn.disabled=true;const status=document.getElementById('recordSaveStatus');status.textContent='Saving match record…';
  const n=id=>Number(document.getElementById(id).value||0);
- const {data:{user:managerUser}}=await db.auth.getUser();
- const row={created_by:managerUser.id,player_id:recordPlayerSelect.value,match_date:document.getElementById('recordMatchDate').value,opponent:document.getElementById('recordOpponent').value.trim(),venue:document.getElementById('recordVenue').value.trim()||null,appearances:document.getElementById('recordAppearance').checked?1:0,goals:n('recordGoals'),assists:n('recordAssists'),clean_sheets:n('recordCleanSheets'),yellow_cards:n('recordYellow'),red_cards:n('recordRed')};
- try{const {error}=await db.from('player_match_stats').upsert(row,{onConflict:'player_id,match_date,opponent'});if(error)throw error;status.textContent='Match record saved. You can enter another player from the same match.';if(statsPlayerSelect.value===row.player_id)await loadPlayerStatement();}
+ const row={player_application_id:recordPlayerSelect.value,match_date:document.getElementById('recordMatchDate').value,opponent:document.getElementById('recordOpponent').value.trim(),appearance:document.getElementById('recordAppearance').checked,goals:n('recordGoals'),assists:n('recordAssists'),clean_sheets:n('recordCleanSheets'),yellow_cards:n('recordYellow'),red_cards:n('recordRed')};
+ try{const {error}=await db.from('player_match_stats').upsert(row,{onConflict:'player_application_id,match_date,opponent'});if(error)throw error;status.textContent='Match record saved. You can enter another player from the same match.';if(statsPlayerSelect.value===row.player_application_id)await loadPlayerStatement();}
  catch(err){status.textContent=err.message||'Could not save this record. Check the SQL setup.';}finally{btn.disabled=false;}
 });
 
