@@ -343,13 +343,7 @@ td:first-child{font-weight:800;color:#07133e}
 
 
 /* EXPANDABLE PLAYER BIO — works without JavaScript */
-.squad-grid .player-bio-details { margin-top: 12px; color: #fff; }
-.squad-grid .player-bio-details summary { display: inline-block; padding: 9px 12px; border-radius: 5px; background: #c9a227; color: #07133e; font-weight: 900; font-size: 11px; cursor: pointer; list-style: none; }
-.squad-grid .player-bio-details summary::-webkit-details-marker { display: none; }
-.squad-grid .player-bio-details[open] summary { background: #fff; color: #07133e; }
-.squad-grid .player-bio-content { margin-top: 10px; padding: 11px; border: 1px solid #c9a227; border-radius: 7px; background: #ffffff0d; color: #fff; }
-.squad-grid .player-bio-content p { margin: 0 0 9px; color: #e0e5f2; font-size: 12px; line-height: 1.7; }
-.squad-grid .player-bio-content p:last-child { margin-bottom: 0; }
+.squad-grid .player-bio-link{display:inline-block;margin-top:12px;padding:9px 14px;border-radius:5px;background:#c9a227;color:#07133e;font-weight:900;font-size:11px;text-decoration:none;letter-spacing:.04em}.squad-grid .player-bio-link:hover{background:#fff;color:#07133e}
 
 /* Keep the squad section visible below the sticky navigation after pagination. */
 #squad {
@@ -1287,10 +1281,8 @@ function showProfiles(rows){
  const markup=pageRows.length?pageRows.map(p=>{
    const isTblaq=String(p.full_name||'').trim().toLowerCase()==='gbadebo oluwatobiloba';
    const displayName=isTblaq?'Gbadebo Oluwatobiloba':p.full_name;
-   const bioContent=isTblaq
-     ? `<p>Nickname: <strong>Tblaq</strong><br>Jersey number: <strong>#17</strong><br>Position: <strong>Right Winger (RW)</strong></p><p>Gbadebo has loved playing football since childhood. His strengths are dribbling and speed. He is hardworking, a good listener, a team player, determined and always ready to conquer challenges.</p>${p.bio?`<p>${esc(p.bio)}</p>`:''}`
-     : (p.bio?`<p>${esc(p.bio)}</p>`:'<p>Player biography has not been added yet.</p>');
-   return `<article class="panel player-card">${p.photo_url?`<img src="${esc(p.photo_url)}" alt="Photo of ${esc(displayName)}" title="Click to enlarge photo">`:'<div style="height:180px;display:grid;place-items:center;background:#edf0f5;color:#667085">No photo</div>'}<div class="player-info"><h3>${esc(displayName)}${isTblaq?'<span class="captain-badge" style="display:inline-block;margin-left:8px;padding:3px 8px;border-radius:20px;background:#c9a227;color:#07133e;font-size:11px;vertical-align:middle">TBLAQ</span>':''}${String(p.full_name||'').trim().toUpperCase() === 'IKUDAISI OLAMILEKAN'?'<span class="captain-badge" style="display:inline-block;margin-left:8px;padding:3px 8px;border-radius:20px;background:#07133e;color:#fff;font-size:11px;vertical-align:middle">CAPTAIN</span>':''}</h3><div class="player-meta"><strong>${esc(isTblaq?'Right Winger (RW)':p.position)}</strong><br>Preferred foot: ${esc(p.preferred_foot||'Not stated')}<br>Previous club: ${esc(p.previous_club||'Not stated')}<details class="player-bio-details"><summary>Read Player Bio</summary><div class="player-bio-content">${bioContent}</div></details></div></div></article>`;
+   const bioUrl=`player-bio.html?id=${encodeURIComponent(p.id)}`;
+   return `<article class="panel player-card">${p.photo_url?`<img src="${esc(p.photo_url)}" alt="Photo of ${esc(displayName)}" title="Click to enlarge photo">`:'<div style="height:180px;display:grid;place-items:center;background:#edf0f5;color:#667085">No photo</div>'}<div class="player-info"><h3>${esc(displayName)}${isTblaq?'<span class="captain-badge" style="display:inline-block;margin-left:8px;padding:3px 8px;border-radius:20px;background:#c9a227;color:#07133e;font-size:11px;vertical-align:middle">TBLAQ</span>':''}${String(p.full_name||'').trim().toUpperCase() === 'IKUDAISI OLAMILEKAN'?'<span class="captain-badge" style="display:inline-block;margin-left:8px;padding:3px 8px;border-radius:20px;background:#07133e;color:#fff;font-size:11px;vertical-align:middle">CAPTAIN</span>':''}</h3><div class="player-meta"><strong>${esc(isTblaq?'Right Winger (RW)':p.position)}</strong><br>Preferred foot: ${esc(p.preferred_foot||'Not stated')}<br>Previous club: ${esc(p.previous_club||'Not stated')}<br><a class="player-bio-link" href="${bioUrl}">Read Bio</a></div></div></article>`;
  }).join(''):'<div class="panel"><p>Approved player profiles will appear here.</p></div>';
  document.getElementById('publicSquad').innerHTML=markup;
 
