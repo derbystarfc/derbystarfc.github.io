@@ -341,6 +341,16 @@ td:first-child{font-weight:800;color:#07133e}
   flex-wrap: wrap;
 }
 
+
+/* EXPANDABLE PLAYER BIO — works without JavaScript */
+.squad-grid .player-bio-details { margin-top: 12px; color: #fff; }
+.squad-grid .player-bio-details summary { display: inline-block; padding: 9px 12px; border-radius: 5px; background: #c9a227; color: #07133e; font-weight: 900; font-size: 11px; cursor: pointer; list-style: none; }
+.squad-grid .player-bio-details summary::-webkit-details-marker { display: none; }
+.squad-grid .player-bio-details[open] summary { background: #fff; color: #07133e; }
+.squad-grid .player-bio-content { margin-top: 10px; padding: 11px; border: 1px solid #c9a227; border-radius: 7px; background: #ffffff0d; color: #fff; }
+.squad-grid .player-bio-content p { margin: 0 0 9px; color: #e0e5f2; font-size: 12px; line-height: 1.7; }
+.squad-grid .player-bio-content p:last-child { margin-bottom: 0; }
+
 /* Keep the squad section visible below the sticky navigation after pagination. */
 #squad {
   scroll-margin-top: 100px;
@@ -531,15 +541,18 @@ td:first-child{font-weight:800;color:#07133e}
 @media(max-width:480px) { .update-name-grid { gap:6px; } .update-name-grid span { font-size:11px; padding:7px; } .update-detail-block { padding:11px; } }
 
 
-/* PLAYER MATCH STATISTICS */
-.player-stats-table{min-width:760px}
-.player-stats-table th,.player-stats-table td{padding:11px 10px;text-align:center;font-size:12px}
-.player-stats-table th:first-child,.player-stats-table td:first-child{text-align:left}
-.player-stats-table td:first-child{white-space:nowrap}
-.player-stats-download{border:0;border-radius:5px;background:#e51d2a;color:#fff;padding:9px 11px;font:800 11px Arial,sans-serif;cursor:pointer;white-space:nowrap}
-.player-stats-download:disabled{opacity:.55;cursor:wait}
-.player-stats-empty{background:#fff;border:1px solid #e4e8f0;border-radius:10px;padding:20px;color:#667085;line-height:1.6}
-.player-stats-help{font-size:12px;color:#667085;line-height:1.6;margin-top:12px}
+/* PLAYER MATCH RECORDS */
+.stats-toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:16px 0}
+.stats-toolbar>div{flex:1;min-width:190px}
+.stats-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stats-panel{border:1px solid #e4e8f0;background:#fff;border-radius:12px;padding:20px;margin-top:18px}
+.stats-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stats-check{display:flex;align-items:center;gap:8px;padding:10px;background:#f4f6fa;border-radius:7px;font-size:13px;font-weight:700}
+.stats-check input{width:auto}
+.stats-message{font-size:13px;color:#475467;margin-top:10px;line-height:1.5}
+.statement-head{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}
+@media(max-width:650px){.stats-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-panel{padding:14px}}
+@media print{header,footer,.stats-actions,.manager-only,.stats-toolbar{display:none!important}body{background:#fff}.wrap{padding:12px}.stats-panel{box-shadow:none;border:0}}
 
 </style>  <link rel="sitemap" type="application/xml" href="https://derbystarfc.github.io/Derbystarfc/sitemap.xml">
 </head>
@@ -552,10 +565,10 @@ td:first-child{font-weight:800;color:#07133e}
 <a href="#home">Home</a>
 <a href="#about">The Club</a>
 <a href="#squad">Our Squad</a>
+<a href="#player-stats">Player Stats</a>
 <a href="#training">Training Schedule</a>
 <a href="coach.html">Meet Our Coach</a>
 <a href="#fixtures">Match Centre</a>
-<a href="#player-stats">Player Stats</a>
 <a href="#news">News &amp; Media</a>
 <a class="nav-cta" href="#join">Join the Team</a>
 
@@ -645,17 +658,37 @@ td:first-child{font-weight:800;color:#07133e}
 </section>
 
 <section class="wrap" id="player-stats">
-  <div class="section-head">
-    <div>
-      <div class="kicker">PLAYER PERFORMANCE</div>
-      <h2>Player Statistics</h2>
-    </div>
-    <p>Match-by-match records and career totals.</p>
-  </div>
-  <div id="playerStatsContent" aria-live="polite">
-    <div class="player-stats-empty">Loading player statistics…</div>
-  </div>
-  <p class="player-stats-help">Each player’s PDF contains their match records and cumulative totals.</p>
+ <div class="section-head"><div><div class="kicker">PLAYER PERFORMANCE LEDGER</div><h2>Player Match Records</h2></div><p>Match-by-match statistics for approved Derby Star FC players.</p></div>
+ <div class="stats-panel">
+  <div class="statement-head"><div><h3 style="margin:0;color:#07133e">PLAYER STATEMENT</h3><p class="notice">Select a player to view their match history and download a PDF statement.</p></div><button class="btn" id="downloadPlayerStatement" type="button" disabled>DOWNLOAD PDF STATEMENT</button></div>
+  <div class="stats-toolbar"><div><label for="statsPlayerSelect">Select player</label><select id="statsPlayerSelect"><option value="">Loading approved players…</option></select></div></div>
+  <div id="playerCareerTotals" class="stat-grid"><div class="stat-tile"><strong>—</strong><span>Appearances</span></div><div class="stat-tile"><strong>—</strong><span>Goals</span></div><div class="stat-tile"><strong>—</strong><span>Assists</span></div><div class="stat-tile"><strong>—</strong><span>Clean sheets</span></div><div class="stat-tile"><strong>—</strong><span>Yellow cards</span></div><div class="stat-tile"><strong>—</strong><span>Red cards</span></div></div>
+  <div class="table-wrap" style="margin-top:16px"><table id="playerMatchHistory"><thead><tr><th>Match date</th><th>Opponent</th><th>Apps</th><th>Goals</th><th>Assists</th><th>Clean sheets</th><th>Yellow</th><th>Red</th></tr></thead><tbody><tr><td colspan="8">Choose an approved player to view records.</td></tr></tbody></table></div>
+  <p class="stats-note">Records are listed match by match, with no weekly summaries.</p>
+ </div>
+ <div class="stats-panel manager-only">
+  <h3 style="margin-top:0;color:#07133e">MANAGER MATCH-RECORDS DESK</h3>
+  <p class="notice">Sign in with an authorized Derby Star FC manager account to add a player's statistics after each match.</p>
+  <form id="statsManagerLogin" style="grid-template-columns:1fr 1fr;gap:12px">
+   <div><label for="statsManagerEmail">Manager email</label><input id="statsManagerEmail" type="email" autocomplete="username" required></div>
+   <div><label for="statsManagerPassword">Password</label><input id="statsManagerPassword" type="password" autocomplete="current-password" required></div>
+   <div class="full"><button class="btn" type="submit">MANAGER SIGN IN</button><button class="btn secondary hidden" id="statsManagerSignOut" type="button">SIGN OUT</button><span id="statsManagerStatus" class="stats-message" role="status">Not signed in.</span></div>
+  </form>
+  <form id="addPlayerMatchRecord" class="hidden" style="margin-top:20px;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+   <div><label for="recordMatchDate">Match date *</label><input id="recordMatchDate" type="date" required></div>
+   <div><label for="recordOpponent">Opponent *</label><input id="recordOpponent" maxlength="100" required placeholder="Opponent club"></div>
+   <div><label for="recordVenue">Venue</label><input id="recordVenue" maxlength="150" placeholder="Match venue"></div>
+   <div><label for="recordPlayer">Player *</label><select id="recordPlayer" required><option value="">Choose approved player</option></select></div>
+   <div class="full"><strong style="color:#07133e">PLAYER'S MATCH FIGURES</strong></div>
+   <div class="stats-check"><input id="recordAppearance" type="checkbox" checked><label for="recordAppearance" style="margin:0">Appearance</label></div>
+   <div><label for="recordGoals">Goals scored</label><input id="recordGoals" type="number" min="0" max="20" value="0" required></div>
+   <div><label for="recordAssists">Assists</label><input id="recordAssists" type="number" min="0" max="20" value="0" required></div>
+   <div><label for="recordCleanSheets">Clean sheets</label><input id="recordCleanSheets" type="number" min="0" max="1" value="0" required></div>
+   <div><label for="recordYellow">Yellow cards</label><input id="recordYellow" type="number" min="0" max="2" value="0" required></div>
+   <div><label for="recordRed">Red cards</label><input id="recordRed" type="number" min="0" max="1" value="0" required></div>
+   <div class="full"><button class="btn green" type="submit">SAVE PLAYER MATCH RECORD</button><p id="recordSaveStatus" class="stats-message" role="status"></p></div>
+  </form>
+ </div>
 </section>
 
 <section class="wrap" id="fixtures"><div class="section-head"><div><div class="kicker">MATCH CENTRE</div><h2>Fixtures & results</h2></div></div><div class="grid"><div class="panel">
@@ -774,7 +807,7 @@ td:first-child{font-weight:800;color:#07133e}
           </div>
           <div class="update-detail-block">
             <h4>DERBY STAR FC — STARTING XI</h4>
-            <p class="update-goalkeeper"><strong>Goalkeeper:</strong> AYOKUNLE STEPHEN OLUWASEUN <b class="update-motm">MAN OF THE MATCH</b></p>
+            <p class="update-goalkeeper"><strong>Goalkeeper:</strong> AYOKUNLE STEPHEN OLUWASEUN</p>
             <div class="update-name-grid">
               <span>AKINTUNDE IDOWU</span><span>IKUDAISI OLAMILEKAN <b>(C)</b></span><span>TAJUDEEN OLALEKAN</span><span>ADEYEMI</span><span>OLAGBENRO WASIU</span><span>GBADEBO OLUWATOBILOBA</span><span>IRETUNDE ODUNAYO</span>
             </div>
@@ -802,7 +835,7 @@ td:first-child{font-weight:800;color:#07133e}
             <h4>DERBY STAR FC — STARTING XI</h4>
             <p class="update-goalkeeper"><strong>Goalkeeper:</strong> Waris</p>
             <div class="update-name-grid">
-              <span>Miracle</span><span>Idowu</span><span>Olamilekan</span><span>Usman</span><span>Samuel</span><span>Olalekan <b class="update-motm">MAN OF THE MATCH</b></span><span>Wasiu</span><span>Oluwatobiloba</span><span>Iretunde</span><span>Isak</span>
+              <span>Miracle</span><span>Idowu</span><span>Olamilekan</span><span>Usman</span><span>Samuel</span><span>Olalekan</span><span>Wasiu</span><span>Oluwatobiloba</span><span>Iretunde</span><span>Isak</span>
             </div>
           </div>
           <div class="update-detail-block">
@@ -847,7 +880,7 @@ td:first-child{font-weight:800;color:#07133e}
       <h4>🚨 BREAKING NEWS: CWAY FC VS DERBY STAR FC — WHO GET THE RING, WHO GET THE BRUISE? 💍😂</h4>
       <p>Omo! CWAY FC invite Derby Star FC come Arsenal Field for friendly match, but the wedding no go the way dem plan am! 😂</p>
       <p>From the first whistle, our boys show say dem no come there to play around. GBADEBO OLUWATOBILOBA open the scoring, IRETUNDE ODUNAYO follow with another goal, then OLAGBENRO WASIU add two more to complete the four-goal celebration! CWAY FC try find their way back, but the net no gree answer dem. Na 4–0! 🔥⚽</p>
-      <p>For the other end, AYOKUNLE STEPHEN OLUWASEUN stand firm between the sticks. No goal pass am, clean sheet secured, and MAN OF THE MATCH award enter him hand! 🧤🏆</p>
+      <p>For the other end, AYOKUNLE STEPHEN OLUWASEUN stand firm between the sticks. No goal pass am, clean sheet secured! 🧤</p>
       <p><strong>CWAY FC 🆚 DERBY STAR FC</strong><br><strong>FULL-TIME: 0–4</strong><br><strong>Date:</strong> Tuesday, 8 December 2026<br><strong>Venue:</strong> Arsenal Field, Oloko Obasanjo, Ota, Ogun State</p>
       <p>So, who get the ring? <strong>NA DERBY STAR FC! 💍</strong><br>Who collect the bruise? Make we leave that one for the football gist! 😂🥊</p>
       <p>Chai! Na CWAY FC invite us come the wedding, but na our boys carry the ring go house! Four goals, no reply, and the bragging rights don change hand!</p>
@@ -1251,7 +1284,14 @@ function showProfiles(rows){
  squadCurrentPage = Math.min(Math.max(1, squadCurrentPage), totalPages);
  const start = (squadCurrentPage - 1) * PLAYERS_PER_PAGE;
  const pageRows = approvedPlayers.slice(start, start + PLAYERS_PER_PAGE);
- const markup=pageRows.length?pageRows.map(p=>`<article class="panel player-card">${p.photo_url?`<img src="${esc(p.photo_url)}" alt="Photo of ${esc(p.full_name)}" title="Click to enlarge photo">`:'<div style="height:180px;display:grid;place-items:center;background:#edf0f5;color:#667085">No photo</div>'}<div class="player-info"><h3>${esc(p.full_name)}${String(p.full_name||'').trim().toUpperCase() === 'IKUDAISI OLAMILEKAN'?'<span class="captain-badge" style="display:inline-block;margin-left:8px;padding:3px 8px;border-radius:20px;background:#07133e;color:#fff;font-size:11px;vertical-align:middle">CAPTAIN</span>':''}</h3><div class="player-meta"><strong>${esc(p.position)}</strong><br>Preferred foot: ${esc(p.preferred_foot||'Not stated')}<br>Previous club: ${esc(p.previous_club||'Not stated')}<br>${esc(p.bio||'')}</div></div></article>`).join(''):'<div class="panel"><p>Approved player profiles will appear here.</p></div>';
+ const markup=pageRows.length?pageRows.map(p=>{
+   const isTblaq=String(p.full_name||'').trim().toLowerCase()==='gbadebo oluwatobiloba';
+   const displayName=isTblaq?'Gbadebo Oluwatobiloba':p.full_name;
+   const bioContent=isTblaq
+     ? `<p>Nickname: <strong>Tblaq</strong><br>Jersey number: <strong>#17</strong><br>Position: <strong>Right Winger (RW)</strong></p><p>Gbadebo has loved playing football since childhood. His strengths are dribbling and speed. He is hardworking, a good listener, a team player, determined and always ready to conquer challenges.</p>${p.bio?`<p>${esc(p.bio)}</p>`:''}`
+     : (p.bio?`<p>${esc(p.bio)}</p>`:'<p>Player biography has not been added yet.</p>');
+   return `<article class="panel player-card">${p.photo_url?`<img src="${esc(p.photo_url)}" alt="Photo of ${esc(displayName)}" title="Click to enlarge photo">`:'<div style="height:180px;display:grid;place-items:center;background:#edf0f5;color:#667085">No photo</div>'}<div class="player-info"><h3>${esc(displayName)}${isTblaq?'<span class="captain-badge" style="display:inline-block;margin-left:8px;padding:3px 8px;border-radius:20px;background:#c9a227;color:#07133e;font-size:11px;vertical-align:middle">TBLAQ</span>':''}${String(p.full_name||'').trim().toUpperCase() === 'IKUDAISI OLAMILEKAN'?'<span class="captain-badge" style="display:inline-block;margin-left:8px;padding:3px 8px;border-radius:20px;background:#07133e;color:#fff;font-size:11px;vertical-align:middle">CAPTAIN</span>':''}</h3><div class="player-meta"><strong>${esc(isTblaq?'Right Winger (RW)':p.position)}</strong><br>Preferred foot: ${esc(p.preferred_foot||'Not stated')}<br>Previous club: ${esc(p.previous_club||'Not stated')}<details class="player-bio-details"><summary>Read Player Bio</summary><div class="player-bio-content">${bioContent}</div></details></div></div></article>`;
+ }).join(''):'<div class="panel"><p>Approved player profiles will appear here.</p></div>';
  document.getElementById('publicSquad').innerHTML=markup;
 
  const prev=document.getElementById('squadPrev');
@@ -1284,7 +1324,7 @@ document.getElementById('squadNext')?.addEventListener('click',()=>{
 });
 
 async function loadApproved(){
- if(!db){showProfiles([]);return;}
+ if(!db){showProfiles([]);fillPlayerSelectors();return;}
  const {data,error}=await db.from('player_applications').select('id,full_name,position,preferred_foot,previous_club,bio,photo_url').eq('status','APPROVED').order('created_at',{ascending:false});
  if(error){console.error(error);return;}
  // Hide these profiles from the public squad only; keep their Supabase records unchanged.
@@ -1307,6 +1347,7 @@ async function loadApproved(){
   String(a.full_name||'').localeCompare(String(b.full_name||''))
  );
  showProfiles(visibleProfiles);
+ fillPlayerSelectors();
 }
 async function uploadPhoto(file){
  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -1331,122 +1372,87 @@ if(form) form.addEventListener('submit',async e=>{
   form.classList.add('hidden');document.getElementById('confirmation').classList.remove('hidden');
  }catch(err){alert(err.message||'Unable to submit application. Please try again.');submit.disabled=false;submit.textContent='SUBMIT PLAYER APPLICATION';}
 });
+
+// PER-MATCH PLAYER RECORDS AND DOWNLOADABLE PDF STATEMENTS
+const statsPlayerSelect=document.getElementById('statsPlayerSelect');
+const recordPlayerSelect=document.getElementById('recordPlayer');
+const managerLogin=document.getElementById('statsManagerLogin');
+const managerStatus=document.getElementById('statsManagerStatus');
+const managerSignOut=document.getElementById('statsManagerSignOut');
+const recordForm=document.getElementById('addPlayerMatchRecord');
+const statsLabels=[['appearances','Appearances'],['goals','Goals'],['assists','Assists'],['clean_sheets','Clean sheets'],['yellow_cards','Yellow cards'],['red_cards','Red cards']];
+let selectedPlayerRecords=[];
+let authorizedManager=false;
+function fillPlayerSelectors(){
+ const options=approvedPlayers.map(p=>`<option value="${esc(p.id)}">${esc(p.full_name)}</option>`).join('');
+ if(statsPlayerSelect) statsPlayerSelect.innerHTML='<option value="">Choose a player</option>'+options;
+ if(recordPlayerSelect) recordPlayerSelect.innerHTML='<option value="">Choose approved player</option>'+options;
+}
+function renderPlayerStatement(player,rows){
+ selectedPlayerRecords=rows||[];
+ const totals={appearances:0,goals:0,assists:0,clean_sheets:0,yellow_cards:0,red_cards:0};
+ selectedPlayerRecords.forEach(r=>{Object.keys(totals).forEach(k=>totals[k]+=Number(r[k]||0));});
+ document.getElementById('playerCareerTotals').innerHTML=statsLabels.map(([key,label])=>`<div class="stat-tile"><strong>${totals[key]}</strong><span>${label}</span></div>`).join('');
+ const tbody=document.querySelector('#playerMatchHistory tbody');
+ tbody.innerHTML=selectedPlayerRecords.length?selectedPlayerRecords.map(r=>`<tr><td>${esc(r.match_date)}</td><td>${esc(r.opponent)}</td><td>${r.appearances?'1':'0'}</td><td>${Number(r.goals||0)}</td><td>${Number(r.assists||0)}</td><td>${Number(r.clean_sheets||0)}</td><td>${Number(r.yellow_cards||0)}</td><td>${Number(r.red_cards||0)}</td></tr>`).join(''):'<tr><td colspan="8">No match records have been entered for this player yet.</td></tr>';
+ document.getElementById('downloadPlayerStatement').disabled=!player;
+ window.currentStatementPlayer=player||null;
+}
+async function loadPlayerStatement(){
+ const id=statsPlayerSelect?.value;
+ const player=approvedPlayers.find(p=>String(p.id)===String(id));
+ if(!id||!player){renderPlayerStatement(null,[]);return;}
+ const {data,error}=await db.from('player_match_stats').select('match_date,opponent,venue,appearances,goals,assists,clean_sheets,yellow_cards,red_cards').eq('player_id',id).order('match_date',{ascending:true});
+ if(error){console.error(error);alert('Could not load this player’s match records. Please check the database setup.');return;}
+ renderPlayerStatement(player,data||[]);
+}
+statsPlayerSelect?.addEventListener('change',loadPlayerStatement);
+document.getElementById('downloadPlayerStatement')?.addEventListener('click',async()=>{
+ const player=window.currentStatementPlayer;if(!player)return;
+ const {data,error}=await db.from('player_match_stats').select('match_date,opponent,venue,appearances,goals,assists,clean_sheets,yellow_cards,red_cards').eq('player_id',player.id).order('match_date',{ascending:true});
+ if(error){alert('Unable to prepare the PDF statement.');return;}
+ const {jsPDF}=await import('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm');
+ const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+ pdf.setFillColor(7,19,62);pdf.rect(0,0,297,31,'F');pdf.setTextColor(255,255,255);pdf.setFontSize(17);pdf.text('DERBY STAR FC',14,13);pdf.setFontSize(9);pdf.text('PLAYER MATCH STATEMENT  |  FIGHT FOR GLORY',14,22);
+ pdf.setTextColor(20,30,55);pdf.setFontSize(12);pdf.text('PLAYER: '+player.full_name,14,42);pdf.setFontSize(9);pdf.text('Generated: '+new Date().toLocaleDateString(),220,42);
+ const headers=['DATE','OPPONENT','APP','GOALS','ASSISTS','CLEAN SHEETS','YELLOW','RED','GOALS TO DATE'];
+ const widths=[27,65,14,18,20,29,19,16,27];let x=14,y=52;
+ pdf.setFillColor(229,29,42);pdf.setTextColor(255,255,255);pdf.setFontSize(8);headers.forEach((h,i)=>{pdf.rect(x,y,widths[i],9,'F');pdf.text(h,x+2,y+6);x+=widths[i];});
+ y+=9;pdf.setTextColor(30,40,60);pdf.setFontSize(8);
+ let runningGoals=0;(data||[]).forEach((r,index)=>{if(y>185){pdf.addPage();y=20;}runningGoals+=Number(r.goals||0);x=14;if(index%2===0){pdf.setFillColor(244,246,250);pdf.rect(14,y,235,8,'F');}const vals=[r.match_date,r.opponent,r.appearances?'1':'0',String(r.goals||0),String(r.assists||0),String(r.clean_sheets||0),String(r.yellow_cards||0),String(r.red_cards||0),String(runningGoals)];vals.forEach((v,i)=>{pdf.text(String(v??'').slice(0,32),x+2,y+5.5);x+=widths[i];});y+=8;});
+ const totalKeys=['appearances','goals','assists','clean_sheets','yellow_cards','red_cards'];const totals={};totalKeys.forEach(k=>totals[k]=(data||[]).reduce((a,r)=>a+Number(r[k]||0),0));
+ if(y>175){pdf.addPage();y=20;}y+=8;pdf.setFontSize(10);pdf.setTextColor(7,19,62);pdf.text('CAREER TOTALS',14,y);y+=7;pdf.setFontSize(8);pdf.text(`Appearances: ${totals.appearances}   Goals: ${totals.goals}   Assists: ${totals.assists}   Clean sheets: ${totals.clean_sheets}   Yellow cards: ${totals.yellow_cards}   Red cards: ${totals.red_cards}`,14,y);
+ pdf.setFontSize(7);pdf.setTextColor(100,110,125);pdf.text('Official player performance record — Derby Star FC',14,200);
+ pdf.save(`Derby-Star-FC-${player.full_name.replace(/[^a-z0-9]+/gi,'-')}-match-statement.pdf`);
+});
+async function verifyManager(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){authorizedManager=false;return false;}
+ const {data,error}=await db.from('authorized_managers').select('user_id').eq('user_id',user.id).eq('active',true).maybeSingle();
+ if(error||!data){authorizedManager=false;await db.auth.signOut();return false;}
+ authorizedManager=true;return true;
+}
+managerLogin?.addEventListener('submit',async e=>{
+ e.preventDefault();if(!db){managerStatus.textContent='Database is not configured.';return;}
+ const btn=managerLogin.querySelector('button[type="submit"]');btn.disabled=true;managerStatus.textContent='Checking manager access…';
+ try{const {error}=await db.auth.signInWithPassword({email:document.getElementById('statsManagerEmail').value.trim(),password:document.getElementById('statsManagerPassword').value});if(error)throw error;
+  if(!await verifyManager())throw new Error('This account is not listed as an active Derby Star FC manager.');
+  managerStatus.textContent='AUTHORIZED MANAGER — you can now enter match records.';recordForm.classList.remove('hidden');managerSignOut.classList.remove('hidden');btn.classList.add('hidden');
+ }catch(err){managerStatus.textContent=err.message||'Manager sign-in failed.';await db.auth.signOut();}finally{btn.disabled=false;}
+});
+managerSignOut?.addEventListener('click',async()=>{await db.auth.signOut();authorizedManager=false;recordForm.classList.add('hidden');managerSignOut.classList.add('hidden');managerLogin.querySelector('button[type="submit"]').classList.remove('hidden');managerStatus.textContent='Signed out.';});
+recordForm?.addEventListener('submit',async e=>{
+ e.preventDefault();if(!authorizedManager||!await verifyManager()){managerStatus.textContent='Manager authorization expired. Sign in again.';recordForm.classList.add('hidden');return;}
+ const btn=recordForm.querySelector('button[type="submit"]');btn.disabled=true;const status=document.getElementById('recordSaveStatus');status.textContent='Saving match record…';
+ const n=id=>Number(document.getElementById(id).value||0);
+ const {data:{user:managerUser}}=await db.auth.getUser();
+ const row={created_by:managerUser.id,player_id:recordPlayerSelect.value,match_date:document.getElementById('recordMatchDate').value,opponent:document.getElementById('recordOpponent').value.trim(),venue:document.getElementById('recordVenue').value.trim()||null,appearances:document.getElementById('recordAppearance').checked?1:0,goals:n('recordGoals'),assists:n('recordAssists'),clean_sheets:n('recordCleanSheets'),yellow_cards:n('recordYellow'),red_cards:n('recordRed')};
+ try{const {error}=await db.from('player_match_stats').upsert(row,{onConflict:'player_id,match_date,opponent'});if(error)throw error;status.textContent='Match record saved. You can enter another player from the same match.';if(statsPlayerSelect.value===row.player_id)await loadPlayerStatement();}
+ catch(err){status.textContent=err.message||'Could not save this record. Check the SQL setup.';}finally{btn.disabled=false;}
+});
+
 const menuToggle=document.getElementById('menuToggle'),mainNav=document.getElementById('mainNav');
 menuToggle?.addEventListener('click',()=>{const open=mainNav.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));menuToggle.textContent=open?'✕':'☰'});
 mainNav?.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{mainNav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.textContent='☰'}));
-
-async function loadPlayerStats(){
- const target=document.getElementById('playerStatsContent');
- if(!target) return;
- if(!db){
-  target.innerHTML='<div class="player-stats-empty">Player statistics are not available yet.</div>';
-  return;
- }
- const {data,error}=await db.from('player_match_stats')
-  .select('id,player_application_id,match_date,opponent,appearance,goals,assists,clean_sheets,yellow_cards,red_cards')
-  .order('match_date',{ascending:false});
- if(error){
-  console.error('Player statistics:',error);
-  target.innerHTML='<div class="player-stats-empty">Player statistics could not be loaded. Please check the player statistics table setup.</div>';
-  return;
- }
- const approvedById=new Map(approvedPlayers.map(p=>[String(p.id),p]));
- const grouped=new Map();
- (data||[]).forEach(row=>{
-  const player=approvedById.get(String(row.player_application_id));
-  if(!player) return;
-  if(!grouped.has(String(row.player_application_id))) grouped.set(String(row.player_application_id),{player,rows:[]});
-  grouped.get(String(row.player_application_id)).rows.push(row);
- });
- const records=Array.from(grouped.values()).sort((a,b)=>String(a.player.full_name||'').localeCompare(String(b.player.full_name||'')));
- if(!records.length){
-  target.innerHTML='<div class="player-stats-empty">No player statistics have been recorded yet.</div>';
-  return;
- }
- const totals=rows=>({
-  appearances:rows.filter(r=>r.appearance===true).length,
-  goals:rows.reduce((n,r)=>n+(Number(r.goals)||0),0),
-  assists:rows.reduce((n,r)=>n+(Number(r.assists)||0),0),
-  clean_sheets:rows.reduce((n,r)=>n+(Number(r.clean_sheets)||0),0),
-  yellow_cards:rows.reduce((n,r)=>n+(Number(r.yellow_cards)||0),0),
-  red_cards:rows.reduce((n,r)=>n+(Number(r.red_cards)||0),0)
- });
- target.innerHTML='<div class="table-wrap"><table class="player-stats-table"><thead><tr><th>Player</th><th>Apps</th><th>Goals</th><th>Assists</th><th>Clean sheets</th><th>Yellow</th><th>Red</th><th>PDF</th></tr></thead><tbody>'+
- records.map(({player,rows})=>{
-  const t=totals(rows);
-  return `<tr><td>${esc(player.full_name)}</td><td>${t.appearances}</td><td>${t.goals}</td><td>${t.assists}</td><td>${t.clean_sheets}</td><td>${t.yellow_cards}</td><td>${t.red_cards}</td><td><button class="player-stats-download" type="button" data-player-stats-pdf="${esc(player.id)}">DOWNLOAD PDF</button></td></tr>`;
- }).join('')+'</tbody></table></div>';
-
- target.querySelectorAll('[data-player-stats-pdf]').forEach(button=>{
-  button.addEventListener('click',async()=>{
-   const record=grouped.get(String(button.dataset.playerStatsPdf));
-   if(!record) return;
-   const original=button.textContent;
-   button.disabled=true;button.textContent='PREPARING…';
-   try{
-    const module=await import('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm');
-    const PDF=module.jsPDF;
-    const doc=new PDF({orientation:'portrait',unit:'mm',format:'a4'});
-    const playerName=String(record.player.full_name||'Player');
-    const rows=[...record.rows].sort((a,b)=>String(a.match_date||'').localeCompare(String(b.match_date||'')));
-    const t=totals(rows);
-    const navy=[7,19,62],red=[229,29,42],muted=[100,116,139];
-    const pageWidth=210, left=15, right=195;
-    const dateText=value=>value?new Date(value+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—';
-    const addHeader=()=>{
-     doc.setFillColor(...navy);doc.rect(0,0,pageWidth,34,'F');
-     doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(17);
-     doc.text('DERBY STAR FC',left,15);
-     doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text('PLAYER PERFORMANCE STATEMENT',left,23);
-     doc.setTextColor(...navy);doc.setFont('helvetica','bold');doc.setFontSize(14);
-     doc.text(playerName,left,45);
-     doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...muted);
-     doc.text('Match-by-match record and cumulative totals',left,52);
-    };
-    addHeader();
-    doc.setFillColor(246,248,252);doc.roundedRect(left,60,180,30,2,2,'F');
-    const summary=[['APPEARANCES',t.appearances],['GOALS',t.goals],['ASSISTS',t.assists],['CLEAN SHEETS',t.clean_sheets],['YELLOW CARDS',t.yellow_cards],['RED CARDS',t.red_cards]];
-    const cellW=30;
-    summary.forEach((item,i)=>{
-     const x=left+(i%6)*cellW;
-     doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(...muted);doc.text(item[0],x+2,70);
-     doc.setFontSize(15);doc.setTextColor(...navy);doc.text(String(item[1]),x+2,81);
-    });
-    let y=103;
-    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...navy);doc.text('MATCH RECORDS',left,y);
-    y+=8;
-    const cols=[left,left+28,left+91,left+108,left+123,left+140,left+158,left+174];
-    const headers=['DATE','OPPONENT','APP','G','A','CS','YC','RC'];
-    doc.setFillColor(...navy);doc.rect(left,y-5,180,9,'F');
-    doc.setTextColor(255,255,255);doc.setFontSize(7);
-    headers.forEach((h,i)=>doc.text(h,cols[i]+1,y));
-    y+=9;
-    rows.forEach((r,index)=>{
-     if(y>278){doc.addPage();addHeader();y=67;}
-     if(index%2===0){doc.setFillColor(246,248,252);doc.rect(left,y-5,180,8,'F');}
-     doc.setTextColor(30,41,59);doc.setFont('helvetica','normal');doc.setFontSize(7);
-     const values=[dateText(r.match_date),String(r.opponent||'—').slice(0,31),r.appearance?'Yes':'No',Number(r.goals)||0,Number(r.assists)||0,Number(r.clean_sheets)||0,Number(r.yellow_cards)||0,Number(r.red_cards)||0];
-     values.forEach((v,i)=>doc.text(String(v),cols[i]+1,y));
-     y+=8;
-    });
-    y+=7;
-    if(y>275){doc.addPage();addHeader();y=67;}
-    doc.setDrawColor(220,225,235);doc.line(left,y,right,y);y+=8;
-    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...navy);
-    doc.text('CAREER TOTALS',left,y);
-    doc.setFont('helvetica','normal');doc.setFontSize(8);
-    doc.text(`Apps: ${t.appearances}   Goals: ${t.goals}   Assists: ${t.assists}   Clean sheets: ${t.clean_sheets}   Yellow: ${t.yellow_cards}   Red: ${t.red_cards}`,left,y+7);
-    doc.setFontSize(7);doc.setTextColor(...muted);
-    doc.text('DERBY STAR FC · FIGHT FOR GLORY',left,289);
-    doc.text('Generated from recorded match statistics',right,289,{align:'right'});
-    const safeName=playerName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'player';
-    doc.save(`derby-star-fc-${safeName}-statistics.pdf`);
-   }catch(err){
-    console.error(err);alert('Unable to create the PDF. Please try again when your internet connection is available.');
-   }finally{button.disabled=false;button.textContent=original;}
-  });
- });
-}
-
-loadApproved().then(loadPlayerStats);
+loadApproved();
 </script></body></html>
