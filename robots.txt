@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://derbystarfc.github.io/Derbystarfc/sitemap.xml
+Sitemap: https://derbystarfc.github.io/sitemap.xml
