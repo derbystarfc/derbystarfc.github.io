@@ -638,17 +638,17 @@ td:first-child{font-weight:800;color:#07133e}
 <section class="wrap" id="team-stats">
  <div class="section-head"><div><div class="kicker">TEAM PERFORMANCE</div><h2>Team Stats</h2></div></div>
  
-<div class="stat-grid">
-  <div class="stat-tile"><strong>3</strong><span>Matches</span></div>
-  <div class="stat-tile"><strong>1</strong><span>Wins</span></div>
-  <div class="stat-tile"><strong>0</strong><span>Draws</span></div>
-  <div class="stat-tile"><strong>2</strong><span>Losses</span></div>
-  <div class="stat-tile"><strong>6</strong><span>Goals scored</span></div>
-  <div class="stat-tile"><strong>8</strong><span>Goals conceded</span></div>
-  <div class="stat-tile"><strong>1</strong><span>Clean sheets</span></div>
-  <div class="stat-tile"><strong>3</strong><span>Points earned</span></div>
+<div class="stat-grid" id="teamStatsGrid" aria-live="polite">
+  <div class="stat-tile"><strong id="teamMatches">4</strong><span>Matches</span></div>
+  <div class="stat-tile"><strong id="teamWins">2</strong><span>Wins</span></div>
+  <div class="stat-tile"><strong id="teamDraws">0</strong><span>Draws</span></div>
+  <div class="stat-tile"><strong id="teamLosses">2</strong><span>Losses</span></div>
+  <div class="stat-tile"><strong id="teamGoalsFor">8</strong><span>Goals scored</span></div>
+  <div class="stat-tile"><strong id="teamGoalsAgainst">9</strong><span>Goals conceded</span></div>
+  <div class="stat-tile"><strong id="teamCleanSheets">1</strong><span>Clean sheets</span></div>
+  <div class="stat-tile"><strong id="teamPoints">6</strong><span>Points earned</span></div>
 </div>
-<p class="stats-note">Statistics reflect Derby Star FC's three recorded matches, updated after the 4–0 victory against CWAY FC on 8 December 2026.</p>
+<p class="stats-note" id="teamStatsNote">Statistics include the 2–1 victory over Sango All Stars on 14 December 2026.</p>
 </section>
 
 <section class="wrap" id="player-stats">
@@ -1370,6 +1370,19 @@ if(form) form.addEventListener('submit',async e=>{
  }catch(err){alert(err.message||'Unable to submit application. Please try again.');submit.disabled=false;submit.textContent='SUBMIT PLAYER APPLICATION';}
 });
 
+// TEAM RESULTS: PUBLIC AGGREGATE STATISTICS
+async function loadTeamStats(){
+ const note=document.getElementById('teamStatsNote');
+ if(!db){if(note)note.textContent='Team statistics are temporarily unavailable.';return;}
+ const {data,error}=await db.from('team_match_stats').select('match_date,opponent,derby_goals,opponent_goals').order('match_date',{ascending:true});
+ if(error){console.error('Team statistics:',error);if(note)note.textContent='Team statistics could not be refreshed. Please try again later.';return;}
+ const rows=data||[];
+ const totals=rows.reduce((a,r)=>{const gf=Number(r.derby_goals||0),ga=Number(r.opponent_goals||0);a.matches++;a.goalsFor+=gf;a.goalsAgainst+=ga;if(gf>ga)a.wins++;else if(gf===ga)a.draws++;else a.losses++;if(ga===0)a.cleanSheets++;return a;},{matches:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0,cleanSheets:0});
+ const values={teamMatches:totals.matches,teamWins:totals.wins,teamDraws:totals.draws,teamLosses:totals.losses,teamGoalsFor:totals.goalsFor,teamGoalsAgainst:totals.goalsAgainst,teamCleanSheets:totals.cleanSheets,teamPoints:totals.wins*3+totals.draws};
+ Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=String(value);});
+ if(note){const latest=rows[rows.length-1];note.textContent=latest?`Updated after ${latest.opponent} (${latest.derby_goals}–${latest.opponent_goals}) on ${new Date(latest.match_date+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}.`:'No team match results have been entered yet.';}
+}
+
 // PER-MATCH PLAYER RECORDS AND DOWNLOADABLE PDF STATEMENTS
 const statsPlayerSelect=document.getElementById('statsPlayerSelect');
 const recordPlayerSelect=document.getElementById('recordPlayer');
@@ -1450,5 +1463,6 @@ recordForm?.addEventListener('submit',async e=>{
 const menuToggle=document.getElementById('menuToggle'),mainNav=document.getElementById('mainNav');
 menuToggle?.addEventListener('click',()=>{const open=mainNav.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));menuToggle.textContent=open?'✕':'☰'});
 mainNav?.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{mainNav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.textContent='☰'}));
+loadTeamStats();
 loadApproved();
 </script></body></html>

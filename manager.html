@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Derby Star FC | Private Manager Portal</title>
 <style>
-:root{font-family:Arial,sans-serif;color:#101a38;background:#f3f5fa}*{box-sizing:border-box}body{margin:0}.top{background:#07133e;color:white;padding:22px max(20px,calc((100% - 1050px)/2))}.wrap{max-width:1050px;margin:30px auto;padding:0 18px}.panel{background:white;border:1px solid #e1e6f0;border-radius:14px;padding:22px;margin:14px 0;box-shadow:0 4px 18px #07133e0a}input,button{font:inherit;padding:12px;border-radius:8px}input{border:1px solid #cbd3e2;width:100%;margin:7px 0 14px}button{border:0;background:#07133e;color:white;font-weight:bold;cursor:pointer}.green{background:#13834b}.red{background:#a52a36}.muted{color:#65708a}.app{display:grid;grid-template-columns:110px 1fr auto;gap:16px;align-items:center;border-top:1px solid #e7eaf1;padding:16px 0}.app img{width:100px;height:100px;object-fit:cover;border-radius:9px}.actions{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none!important}@media(max-width:650px){.app{grid-template-columns:80px 1fr}.app img{width:75px;height:75px}.actions{grid-column:1/-1}}
+:root{font-family:Arial,sans-serif;color:#101a38;background:#f3f5fa}*{box-sizing:border-box}body{margin:0}.top{background:#07133e;color:white;padding:22px max(20px,calc((100% - 1050px)/2))}.wrap{max-width:1050px;margin:30px auto;padding:0 18px}.panel{background:white;border:1px solid #e1e6f0;border-radius:14px;padding:22px;margin:14px 0;box-shadow:0 4px 18px #07133e0a}input,button{font:inherit;padding:12px;border-radius:8px}input{border:1px solid #cbd3e2;width:100%;margin:7px 0 14px}button{border:0;background:#07133e;color:white;font-weight:bold;cursor:pointer}.green{background:#13834b}.red{background:#a52a36}.muted{color:#65708a}.app{display:grid;grid-template-columns:110px 1fr auto;gap:16px;align-items:center;border-top:1px solid #e7eaf1;padding:16px 0}.app img{width:100px;height:100px;object-fit:cover;border-radius:9px}.actions{display:flex;gap:8px;flex-wrap:wrap}.result-row{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid #e7eaf1;padding:12px 0}.hidden{display:none!important}@media(max-width:650px){.app{grid-template-columns:80px 1fr}.app img{width:75px;height:75px}.actions{grid-column:1/-1}}
 </style></head><body>
 <header class="top"><strong>DERBY STAR FC</strong><div>Private Management Approval Portal</div></header>
 <main class="wrap">
@@ -9,7 +9,14 @@
 <label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Manager email">
 <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
 <button id="signIn">Sign in securely</button><p id="loginMsg" class="muted"></p></section>
-<section id="dashboard" class="hidden"><div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2>Registration applications</h2><p class="muted">Approve or reject each player. Only approved players appear on the public website.</p></div><button id="signOut">Sign out</button></div><div id="message" class="muted"></div><div id="apps"></div></div></section>
+<section id="dashboard" class="hidden"><div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2>Registration applications</h2><p class="muted">Approve or reject each player. Only approved players appear on the public website.</p></div><button id="signOut">Sign out</button></div><div id="message" class="muted"></div><div id="apps"></div></div>
+<section class="panel" id="teamResultsPanel"><h2>Team Match Results</h2><p class="muted">Save each full-time result here. The public homepage will calculate the Team Stats automatically.</p>
+<form id="teamResultForm"><label for="matchDate">Match date</label><input id="matchDate" type="date" required>
+<label for="opponent">Opponent</label><input id="opponent" maxlength="100" placeholder="Opponent club" required>
+<label for="venue">Venue (optional)</label><input id="venue" maxlength="150" placeholder="Match venue">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label for="derbyGoals">Derby Star goals</label><input id="derbyGoals" type="number" min="0" max="30" value="0" required></div><div><label for="opponentGoals">Opponent goals</label><input id="opponentGoals" type="number" min="0" max="30" value="0" required></div></div>
+<button class="green" type="submit">Save match result</button><p id="teamResultStatus" class="muted" role="status"></p></form>
+<h3>Saved results</h3><div id="teamResultsList" class="muted">Loading results…</div></section></section>
 </main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -29,7 +36,7 @@ async function showDashboard(){
      : 'This account is not authorized as a Derby Star FC manager.';
   return;
   }
- $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');await loadApps();
+ $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');await loadApps();await loadTeamResults();
 }
 async function loadApps(){
  msg('Loading applications…');
@@ -44,7 +51,28 @@ async function decide(id,status){
  const {error}=await db.from('player_applications').update({status,reviewed_at:new Date().toISOString()}).eq('id',id);
  if(error){msg(error.message);return;}await loadApps();
 }
+async function loadTeamResults(){
+ const host=$('teamResultsList');host.textContent='Loading results…';
+ const {data,error}=await db.from('team_match_stats').select('id,match_date,opponent,venue,derby_goals,opponent_goals').order('match_date',{ascending:false});
+ if(error){host.textContent='Could not load results: '+error.message;return;}
+ host.innerHTML=data.length?data.map(r=>`<div class="result-row"><div><strong>${esc(r.opponent)}</strong><div class="muted">${esc(r.match_date)}${r.venue?' · '+esc(r.venue):''}</div></div><strong>${Number(r.derby_goals)}–${Number(r.opponent_goals)}</strong><button class="red" type="button" data-delete-result="${r.id}">Delete</button></div>`).join(''):'No match results saved yet.';
+ host.querySelectorAll('[data-delete-result]').forEach(btn=>btn.addEventListener('click',()=>deleteTeamResult(btn.dataset.deleteResult)));
+}
+async function deleteTeamResult(id){
+ if(!confirm('Delete this match result? The public Team Stats will be recalculated.'))return;
+ const {error}=await db.from('team_match_stats').delete().eq('id',id);
+ if(error){$('teamResultStatus').textContent='Delete failed: '+error.message;return;}
+ $('teamResultStatus').textContent='Match result deleted.';await loadTeamResults();
+}
+$('teamResultForm').addEventListener('submit',async e=>{
+ e.preventDefault();const status=$('teamResultStatus'),btn=e.currentTarget.querySelector('button[type="submit"]');
+ btn.disabled=true;status.textContent='Saving result…';
+ try{const row={match_date:$('matchDate').value,opponent:$('opponent').value.trim(),venue:$('venue').value.trim()||null,derby_goals:Number($('derbyGoals').value),opponent_goals:Number($('opponentGoals').value)};
+ const {error}=await db.from('team_match_stats').upsert(row,{onConflict:'match_date,opponent'});if(error)throw error;status.textContent='Match result saved. Homepage Team Stats will update automatically.';e.currentTarget.reset();$('derbyGoals').value='0';$('opponentGoals').value='0';await loadTeamResults();
+ }catch(err){status.textContent='Could not save result: '+err.message;}finally{btn.disabled=false;}
+});
+
 $('signIn').addEventListener('click',async()=>{if(!db){$('loginMsg').textContent='Setup required: configure Supabase first.';return;}$('loginMsg').textContent='Signing in…';const {error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){$('loginMsg').textContent=error.message;return;}await showDashboard();});
-$('signOut').addEventListener('click',async()=>{await db.auth.signOut();$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');});
+$('signOut').addEventListener('click',async()=>{await db.auth.signOut();$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');$('teamResultsList').textContent='Sign in to view saved results.';});
 sessionCheck();
 </script></body></html>
