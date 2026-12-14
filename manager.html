@@ -65,10 +65,10 @@ async function deleteTeamResult(id){
  $('teamResultStatus').textContent='Match result deleted.';await loadTeamResults();
 }
 $('teamResultForm').addEventListener('submit',async e=>{
- e.preventDefault();const status=$('teamResultStatus'),btn=e.currentTarget.querySelector('button[type="submit"]');
+ e.preventDefault();const form=e.currentTarget;const status=$('teamResultStatus'),btn=form.querySelector('button[type="submit"]');
  btn.disabled=true;status.textContent='Saving result…';
  try{const row={match_date:$('matchDate').value,opponent:$('opponent').value.trim(),venue:$('venue').value.trim()||null,derby_goals:Number($('derbyGoals').value),opponent_goals:Number($('opponentGoals').value)};
- const {error}=await db.from('team_match_stats').upsert(row,{onConflict:'match_date,opponent'});if(error)throw error;status.textContent='Match result saved. Homepage Team Stats will update automatically.';e.currentTarget.reset();$('derbyGoals').value='0';$('opponentGoals').value='0';await loadTeamResults();
+ const {error}=await db.from('team_match_stats').upsert(row,{onConflict:'match_date,opponent'});if(error)throw error;status.textContent='Match result saved. Homepage Team Stats will update automatically.';form.reset();$('derbyGoals').value='0';$('opponentGoals').value='0';await loadTeamResults();
  }catch(err){status.textContent='Could not save result: '+err.message;}finally{btn.disabled=false;}
 });
 
