@@ -548,6 +548,10 @@ td:first-child{font-weight:800;color:#07133e}
 @media(max-width:650px){.stats-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-panel{padding:14px}}
 @media print{header,footer,.stats-actions,.manager-only,.stats-toolbar{display:none!important}body{background:#fff}.wrap{padding:12px}.stats-panel{box-shadow:none;border:0}}
 
+
+/* Rich text formatting from the management portal */
+.club-news-slide .panel h2,.club-news-slide .panel h3,.club-news-slide .panel h4{line-height:1.3;margin:12px 0}.club-news-slide .panel ul,.club-news-slide .panel ol,.report-rich-body ul,.report-rich-body ol{padding-left:26px;margin:10px 0}.club-news-slide .panel blockquote,.report-rich-body blockquote{border-left:4px solid #d6b34a;padding:8px 14px;margin:12px 0;background:#f5f6fa;border-radius:0 8px 8px 0}.report-rich-body blockquote{background:#ffffff14}.club-news-slide .panel a,.report-rich-body a{color:#b38b1d;text-decoration:underline}.report-rich-body a{color:#f5d56e}
+
 </style>  <link rel="sitemap" type="application/xml" href="https://derbystarfc.github.io/sitemap.xml">
 </head>
 <body>
@@ -1373,8 +1377,8 @@ async function loadPublicClubNews(){
   const body=String(item.body||'');
   const image=String(item.image_url||'');
   const safeImage=/^https:\/\//i.test(image)||/^http:\/\//i.test(image)?image:'';
-  const paragraphs=body.split(/\n\s*\n/).map(part=>part.trim()).filter(Boolean);
-  article.innerHTML=`${safeImage?`<a href="${esc(safeImage)}" target="_blank" rel="noopener noreferrer"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;cursor:pointer;"></a>`:''}<h4>${esc(title)}</h4>${paragraphs.length?paragraphs.map(part=>`<p>${esc(part).replace(/\n/g,'<br>')}</p>`).join(''):(body?`<p>${esc(body)}</p>`:'')}`;
+  const formattedBody=renderBodyContent(body);
+  article.innerHTML=`${safeImage?`<a href="${esc(safeImage)}" target="_blank" rel="noopener noreferrer"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;cursor:pointer;"></a>`:''}<h4>${esc(title)}</h4>${formattedBody}`;
   track.appendChild(article);
  });
  // Rebuild the carousel controls so the new Supabase cards are included in navigation.
@@ -1461,7 +1465,7 @@ function setupDatabaseCarousel(trackId, previousId, nextId, positionId){
  track.querySelectorAll('img').forEach(img=>{if(!img.complete)img.addEventListener('load',sizeTrack,{once:true});});
 }
 
-function renderReportCard(item){
+function renderSafeRichText(html){const doc=new DOMParser().parseFromString(String(html||''),'text/html');const allowed=new Set(['P','BR','STRONG','B','EM','I','U','UL','OL','LI','H2','H3','H4','BLOCKQUOTE','A','SPAN','FONT','DIV']);function clean(node){[...node.childNodes].forEach(child=>{if(child.nodeType===1){if(!allowed.has(child.tagName)){child.replaceWith(...child.childNodes);return;}for(const attr of [...child.attributes]){const name=attr.name.toLowerCase(),value=attr.value;if(child.tagName==='A'&&name==='href'&&/^(https?:|mailto:)/i.test(value))continue;if(child.tagName==='FONT'&&((name==='color'&&/^#[0-9a-f]{3,8}$/i.test(value))||(name==='size'&&/^[1-7]$/.test(value))))continue;if(name==='style'){const safe=[];value.split(';').forEach(rule=>{const m=rule.match(/^\s*(color|text-align|font-size)\s*:\s*([^;]+)\s*$/i);if(m&&(/^(#[0-9a-f]{3,8}|[a-z]{3,20}|rgb\([0-9%,. ]+\))$/i.test(m[2])&&m[1].toLowerCase()==='color'||/^(left|right|center|justify)$/i.test(m[2])&&m[1].toLowerCase()==='text-align'||/^\d{1,2}(px|pt|em|rem|%)$/i.test(m[2])&&m[1].toLowerCase()==='font-size'))safe.push(m[1].toLowerCase()+':'+m[2]);});if(safe.length){child.setAttribute('style',safe.join(';'));continue;}}child.removeAttribute(attr.name);}clean(child);}else if(child.nodeType!==3){child.remove();}});}clean(doc.body);return doc.body.innerHTML;}\nfunction renderBodyContent(body){const value=String(body||'');if(/<\/?(p|br|strong|b|em|i|u|ul|ol|li|h[2-4]|blockquote|a|span|font|div)\b/i.test(value))return renderSafeRichText(value);return value.split(/\n\s*\n/).map(part=>part.trim()).filter(Boolean).map(part=>`<p>${esc(part).replace(/\n/g,'<br>')}</p>`).join('');}\n\nfunction renderReportCard(item){
  const article=document.createElement('article');
  article.className='club-news-slide'; article.dataset.date=item.match_date||item.published_at||item.created_at||'';
  const title=String(item.title||'Match Report');
@@ -1471,8 +1475,8 @@ function renderReportCard(item){
  const body=String(item.body||'');
  const image=String(item.image_url||'');
  const safeImage=/^https?:\/\//i.test(image)?image:'';
- const paragraphs=body.split(/\n\s*\n/).map(part=>part.trim()).filter(Boolean);
- article.innerHTML=`<div class="result-card update-match-card"><span class="result-status">MATCH REPORT</span><h3 style="color:#fff;text-align:center;margin:0 0 14px;">${esc(title)}</h3><div class="result-scoreline"><div class="result-team">DERBY STAR FC</div><div class="result-score">${esc(score)}</div><div class="result-team">${esc(opponent)}</div></div><p class="result-date">${esc(item.match_date||'')}${venue?' · '+esc(venue):''}</p>${safeImage?`<a href="${esc(safeImage)}" target="_blank" rel="noopener noreferrer"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;margin:12px auto;"></a>`:''}${paragraphs.map(part=>`<p style="color:#fff;text-align:left;">${esc(part).replace(/\n/g,'<br>')}</p>`).join('')}</div>`;
+ const formattedBody=renderBodyContent(body);
+ article.innerHTML=`<div class="result-card update-match-card"><span class="result-status">MATCH REPORT</span><h3 style="color:#fff;text-align:center;margin:0 0 14px;">${esc(title)}</h3><div class="result-scoreline"><div class="result-team">DERBY STAR FC</div><div class="result-score">${esc(score)}</div><div class="result-team">${esc(opponent)}</div></div><p class="result-date">${esc(item.match_date||'')}${venue?' · '+esc(venue):''}</p>${safeImage?`<a href="${esc(safeImage)}" target="_blank" rel="noopener noreferrer"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;margin:12px auto;"></a>`:''}${formattedBody?`<div class="report-rich-body" style="color:#fff;text-align:left;">${formattedBody}</div>`:''}</div>`;
  return article;
 }
 
@@ -1483,8 +1487,8 @@ function renderClubUpdateCard(item){
  const body=String(item.body||'');
  const image=String(item.image_url||'');
  const safeImage=/^https?:\/\//i.test(image)?image:'';
- const paragraphs=body.split(/\n\s*\n/).map(part=>part.trim()).filter(Boolean);
- article.innerHTML=`<div class="panel">${safeImage?`<a href="${esc(safeImage)}" target="_blank" rel="noopener noreferrer"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;margin-bottom:14px;"></a>`:''}<h3>${esc(title)}</h3>${paragraphs.map(part=>`<p>${esc(part).replace(/\n/g,'<br>')}</p>`).join('')}${!paragraphs.length?'<p class="notice">No additional details provided.</p>':''}</div>`;
+ const formattedBody=renderBodyContent(body);
+ article.innerHTML=`<div class="panel">${safeImage?`<a href="${esc(safeImage)}" target="_blank" rel="noopener noreferrer"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;margin-bottom:14px;"></a>`:''}<h3>${esc(title)}</h3>${formattedBody||'<p class="notice">No additional details provided.</p>'}</div>`;
  return article;
 }
 
