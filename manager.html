@@ -82,7 +82,7 @@ function initRichEditors(){
   const applyInline=(property,value)=>{const range=restoreRange();if(!range)return;
    let anchor=range.startContainer.nodeType===1?range.startContainer:range.startContainer.parentElement;
    const heading=anchor&&anchor.closest('h2,h3,h4');
-   if(heading&&editor.contains(heading)){heading.style.setProperty(property,value,'important');const next=document.createRange();next.selectNodeContents(heading);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(next);savedRange=next.cloneRange();sync();return;}
+   if(heading&&editor.contains(heading)){const styled=document.createElement('span');styled.style.setProperty(property,value,'important');while(heading.firstChild)styled.appendChild(heading.firstChild);heading.appendChild(styled);const next=document.createRange();next.selectNodeContents(styled);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(next);savedRange=next.cloneRange();sync();return;}
    const span=document.createElement('span');span.style.setProperty(property,value);
    if(range.collapsed){span.appendChild(document.createTextNode('\u200b'));range.insertNode(span);const caret=document.createRange();caret.setStart(span.firstChild,1);caret.collapse(true);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(caret);savedRange=caret.cloneRange();}
    else{const fragment=range.extractContents();span.appendChild(fragment);range.insertNode(span);const sel=window.getSelection();sel.removeAllRanges();const next=document.createRange();next.selectNodeContents(span);sel.addRange(next);savedRange=next.cloneRange();}
