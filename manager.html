@@ -77,38 +77,62 @@ function initRichEditors(){
   const id=wrap.dataset.richWrap,editor=$(id+'Editor'),source=$(id),preview=$(id+'Preview');if(!editor||!source)return;
   let savedRange=null,savedBlock=null;
   const findBlock=node=>{let el=node?.nodeType===1?node:node?.parentElement;return el?.closest('h2,h3,h4,p,blockquote,li')||null;};
-  const saveRange=()=>{const sel=window.getSelection();if(sel&&sel.rangeCount&&editor.contains(sel.anchorNode)&&editor.contains(sel.focusNode)){savedRange=sel.getRangeAt(0).cloneRange();const a=findBlock(sel.anchorNode),b=findBlock(sel.focusNode);savedBlock=(a&&a===b&&editor.contains(a))?a:null;}};
-  const restoreRange=()=>{const sel=window.getSelection();if(!savedRange||!sel)return null;editor.focus();sel.removeAllRanges();const restored=savedRange.cloneRange();sel.addRange(restored);return restored;};
+  const rememberSelection=()=>{
+   const sel=window.getSelection();
+   if(!sel||!sel.rangeCount||!editor.contains(sel.anchorNode)||!editor.contains(sel.focusNode))return;
+   const r=sel.getRangeAt(0);
+   savedRange=r.cloneRange();
+   const a=findBlock(sel.anchorNode),b=findBlock(sel.focusNode);
+   // Keep the last valid target if iOS briefly collapses/moves the selection
+   // while a native toolbar control is opening.
+   if(a&&a===b&&editor.contains(a))savedBlock=a;
+   else if(!savedBlock||!editor.contains(savedBlock))savedBlock=findBlock(r.commonAncestorContainer);
+  };
+  const restoreRange=()=>{
+   const sel=window.getSelection();
+   if(!savedRange||!sel)return null;
+   const r=savedRange.cloneRange();
+   if(!editor.contains(r.startContainer)||!editor.contains(r.endContainer))return null;
+   editor.focus({preventScroll:true});
+   sel.removeAllRanges();sel.addRange(r);
+   return r;
+  };
   const sync=()=>{source.value=cleanEditorHtml(editor.innerHTML);if(preview)preview.innerHTML=source.value;};
+  const targetBlock=()=>{
+   if(savedBlock&&editor.contains(savedBlock))return savedBlock;
+   const r=restoreRange();if(!r)return null;
+   const a=findBlock(r.startContainer),b=findBlock(r.endContainer);
+   return a&&a===b&&editor.contains(a)?a:null;
+  };
   const applyInline=(property,value)=>{
-   // Use the remembered heading before refocusing the editor; this avoids
-   // iPhone Safari moving the caret into the following editable area.
-   let block=savedBlock&&editor.contains(savedBlock)?savedBlock:null;
-   let range=null;
-   if(!block){range=restoreRange();if(range){const a=findBlock(range.startContainer),b=findBlock(range.endContainer);if(a&&a===b&&editor.contains(a))block=a;}}
+   const block=targetBlock();
    if(block&&/^H[234]$/.test(block.tagName)){
-    block.style.setProperty(property,value,'important');
-    block.querySelectorAll('span').forEach(span=>span.style.setProperty(property,value,'important'));
+    block.style.setProperty(property,value);
+    // Keep inline spans from overriding the heading's chosen appearance.
+    block.querySelectorAll('span').forEach(span=>span.style.removeProperty(property));
     savedBlock=block;sync();return;
    }
-   if(!range)return;
-   const span=document.createElement('span');span.style.setProperty(property,value,'important');
-   if(range.collapsed){span.appendChild(document.createTextNode('\u200b'));range.insertNode(span);const caret=document.createRange();caret.setStart(span.firstChild,1);caret.collapse(true);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(caret);savedRange=caret.cloneRange();}
-   else{span.appendChild(range.extractContents());range.insertNode(span);const sel=window.getSelection();sel.removeAllRanges();const next=document.createRange();next.selectNodeContents(span);sel.addRange(next);savedRange=next.cloneRange();}
+   const range=restoreRange();if(!range)return;
+   const span=document.createElement('span');span.style.setProperty(property,value);
+   if(range.collapsed){
+    span.appendChild(document.createTextNode('\u200b'));range.insertNode(span);
+    const caret=document.createRange();caret.setStart(span.firstChild,1);caret.collapse(true);
+    const sel=window.getSelection();sel.removeAllRanges();sel.addRange(caret);savedRange=caret.cloneRange();
+   }else{
+    span.appendChild(range.extractContents());range.insertNode(span);
+    const sel=window.getSelection();sel.removeAllRanges();const next=document.createRange();next.selectNodeContents(span);sel.addRange(next);savedRange=next.cloneRange();
+   }
    savedBlock=findBlock(span);sync();
   };
   const applyBlock=tag=>{
-   // Changing a toolbar select blurs the editor on iPhone. Prefer savedBlock
-   // so the selected heading is changed without forcing focus into another box.
-   let block=savedBlock&&editor.contains(savedBlock)?savedBlock:null;
-   let range=null;
-   if(!block){
+   const prior=targetBlock();
+   let range=savedRange?savedRange.cloneRange():null;
+   if(!prior){
     range=restoreRange();if(!range)return;
-    const node=range.commonAncestorContainer.nodeType===1?range.commonAncestorContainer:range.commonAncestorContainer.parentElement;
-    block=findBlock(node);
    }
+   let block=prior;
    if(!block||block===editor||!editor.contains(block)){
-    if(!range){range=restoreRange();if(!range)return;}
+    if(!range)return;
     block=document.createElement(tag);block.appendChild(range.extractContents());range.insertNode(block);
    }else{
     const replacement=document.createElement(tag);
@@ -117,17 +141,32 @@ function initRichEditors(){
     block.replaceWith(replacement);block=replacement;
    }
    savedBlock=block;
-   const sel=window.getSelection();const next=document.createRange();next.selectNodeContents(block);
-   sel.removeAllRanges();sel.addRange(next);savedRange=next.cloneRange();sync();
+   const sel=window.getSelection(),next=document.createRange();next.selectNodeContents(block);
+   // Save the target before changing focus; the next toolbar action uses it.
+   savedRange=next.cloneRange();
+   try{sel.removeAllRanges();sel.addRange(next);}catch(_){}
+   sync();
   };
-  editor.addEventListener('input',()=>{saveRange();sync();});editor.addEventListener('keyup',saveRange);editor.addEventListener('mouseup',saveRange);editor.addEventListener('pointerup',saveRange);editor.addEventListener('touchend',()=>saveRange());
-  wrap.querySelector('.rich-toolbar')?.addEventListener('pointerdown',saveRange,true);wrap.querySelector('.rich-toolbar')?.addEventListener('mousedown',saveRange,true);wrap.querySelector('.rich-toolbar')?.addEventListener('touchstart',saveRange,{capture:true,passive:true});document.addEventListener('selectionchange',saveRange);
-  wrap.querySelectorAll('[data-cmd]').forEach(btn=>btn.addEventListener('click',()=>{const range=restoreRange();if(!range)return;const cmd=btn.dataset.cmd;if(['bold','italic','underline','insertUnorderedList','insertOrderedList','justifyLeft','justifyCenter','justifyRight','removeFormat'].includes(cmd))document.execCommand(cmd,false,null);sync();saveRange();}));
-  wrap.querySelector('[data-block]')?.addEventListener('change',e=>{const v=e.target.value;applyBlock(v==='blockquote'?'blockquote':v);});
-  wrap.querySelector('[data-size]')?.addEventListener('change',e=>applyInline('font-size',e.target.value));
-  wrap.querySelector('[data-font]')?.addEventListener('change',e=>applyInline('font-family',e.target.value));
+  editor.addEventListener('input',()=>{rememberSelection();sync();});
+  ['keyup','mouseup','pointerup','touchend','focus','blur'].forEach(type=>editor.addEventListener(type,rememberSelection));
+  const toolbar=wrap.querySelector('.rich-toolbar');
+  ['pointerdown','mousedown','touchstart'].forEach(type=>toolbar?.addEventListener(type,rememberSelection,{capture:true,passive:true}));
+  document.addEventListener('selectionchange',rememberSelection);
+  wrap.querySelectorAll('[data-cmd]').forEach(btn=>btn.addEventListener('click',()=>{
+   const range=restoreRange();if(!range)return;
+   const cmd=btn.dataset.cmd;
+   if(['bold','italic','underline','insertUnorderedList','insertOrderedList','justifyLeft','justifyCenter','justifyRight','removeFormat'].includes(cmd))document.execCommand(cmd,false,null);
+   rememberSelection();sync();
+  }));
+  wrap.querySelector('[data-block]')?.addEventListener('change',e=>{applyBlock(e.target.value==='blockquote'?'blockquote':e.target.value);e.target.blur();});
+  wrap.querySelector('[data-size]')?.addEventListener('change',e=>{applyInline('font-size',e.target.value);e.target.blur();});
+  wrap.querySelector('[data-font]')?.addEventListener('change',e=>{applyInline('font-family',e.target.value);e.target.blur();});
   wrap.querySelector('[data-color]')?.addEventListener('input',e=>applyInline('color',e.target.value));
-  wrap.querySelector('[data-link]')?.addEventListener('click',()=>{const range=restoreRange();if(!range)return;const url=prompt('Enter the web address for this link (https://...)');if(url&&/^https?:\/\//i.test(url)){document.execCommand('createLink',false,url);sync();saveRange();}});
+  wrap.querySelector('[data-link]')?.addEventListener('click',()=>{
+   const range=restoreRange();if(!range)return;
+   const url=prompt('Enter the web address for this link (https://...)');
+   if(url&&/^https?:\/\//i.test(url)){document.execCommand('createLink',false,url);sync();rememberSelection();}
+  });
   source.addEventListener('change',()=>{editor.innerHTML=cleanEditorHtml(source.value);savedBlock=null;savedRange=null;sync();});
  });
 }
