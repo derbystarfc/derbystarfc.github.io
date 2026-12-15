@@ -75,30 +75,39 @@ function cleanEditorHtml(html){const doc=new DOMParser().parseFromString(String(
 function initRichEditors(){
  document.querySelectorAll('[data-rich-wrap]').forEach(wrap=>{
   const id=wrap.dataset.richWrap,editor=$(id+'Editor'),source=$(id),preview=$(id+'Preview');if(!editor||!source)return;
-  let savedRange=null;
-  const saveRange=()=>{const sel=window.getSelection();if(sel&&sel.rangeCount&&editor.contains(sel.anchorNode)&&editor.contains(sel.focusNode))savedRange=sel.getRangeAt(0).cloneRange();};
+  let savedRange=null,savedBlock=null;
+  const findBlock=node=>{let el=node?.nodeType===1?node:node?.parentElement;return el?.closest('h2,h3,h4,p,blockquote,li')||null;};
+  const saveRange=()=>{const sel=window.getSelection();if(sel&&sel.rangeCount&&editor.contains(sel.anchorNode)&&editor.contains(sel.focusNode)){savedRange=sel.getRangeAt(0).cloneRange();const a=findBlock(sel.anchorNode),b=findBlock(sel.focusNode);savedBlock=(a&&a===b&&editor.contains(a))?a:null;}};
   const restoreRange=()=>{const sel=window.getSelection();if(!savedRange||!sel)return null;editor.focus();sel.removeAllRanges();const restored=savedRange.cloneRange();sel.addRange(restored);return restored;};
   const sync=()=>{source.value=cleanEditorHtml(editor.innerHTML);if(preview)preview.innerHTML=source.value;};
-  const applyInline=(property,value)=>{const range=restoreRange();if(!range)return;
-   let anchor=range.startContainer.nodeType===1?range.startContainer:range.startContainer.parentElement;
-   const heading=anchor&&anchor.closest('h2,h3,h4');
-   if(heading&&editor.contains(heading)){const styled=document.createElement('span');styled.style.setProperty(property,value,'important');while(heading.firstChild)styled.appendChild(heading.firstChild);heading.appendChild(styled);const next=document.createRange();next.selectNodeContents(styled);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(next);savedRange=next.cloneRange();sync();return;}
-   const span=document.createElement('span');span.style.setProperty(property,value);
+  const applyInline=(property,value)=>{
+   const range=restoreRange();
+   let block=savedBlock&&editor.contains(savedBlock)?savedBlock:null;
+   if(!block&&range){const a=findBlock(range.startContainer),b=findBlock(range.endContainer);if(a&&a===b&&editor.contains(a))block=a;}
+   if(block&&/^H[234]$/.test(block.tagName)){
+    block.style.setProperty(property,value,'important');
+    block.querySelectorAll('span').forEach(span=>span.style.setProperty(property,value,'important'));
+    savedBlock=block;sync();return;
+   }
+   if(!range)return;
+   const span=document.createElement('span');span.style.setProperty(property,value,'important');
    if(range.collapsed){span.appendChild(document.createTextNode('\u200b'));range.insertNode(span);const caret=document.createRange();caret.setStart(span.firstChild,1);caret.collapse(true);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(caret);savedRange=caret.cloneRange();}
-   else{const fragment=range.extractContents();span.appendChild(fragment);range.insertNode(span);const sel=window.getSelection();sel.removeAllRanges();const next=document.createRange();next.selectNodeContents(span);sel.addRange(next);savedRange=next.cloneRange();}
-   sync();
+   else{span.appendChild(range.extractContents());range.insertNode(span);const sel=window.getSelection();sel.removeAllRanges();const next=document.createRange();next.selectNodeContents(span);sel.addRange(next);savedRange=next.cloneRange();}
+   savedBlock=findBlock(span);sync();
   };
-  const applyBlock=tag=>{const range=restoreRange();if(!range)return;let node=range.commonAncestorContainer.nodeType===1?range.commonAncestorContainer:range.commonAncestorContainer.parentElement;let block=node.closest('p,div,h2,h3,h4,blockquote,li');if(!block||block===editor||!editor.contains(block)){block=document.createElement('p');const frag=range.extractContents();block.appendChild(frag);range.insertNode(block);}else{const replacement=document.createElement(tag);if(block.hasAttribute('style'))replacement.setAttribute('style',block.getAttribute('style'));while(block.firstChild)replacement.appendChild(block.firstChild);block.replaceWith(replacement);block=replacement;}const sel=window.getSelection();const next=document.createRange();next.selectNodeContents(block);sel.removeAllRanges();sel.addRange(next);savedRange=next.cloneRange();sync();};
-  editor.addEventListener('input',sync);editor.addEventListener('keyup',saveRange);editor.addEventListener('mouseup',saveRange);editor.addEventListener('pointerup',saveRange);editor.addEventListener('touchend',()=>setTimeout(saveRange,0));wrap.querySelector('.rich-toolbar')?.addEventListener('pointerdown',saveRange,true);wrap.querySelector('.rich-toolbar')?.addEventListener('mousedown',saveRange,true);wrap.querySelector('.rich-toolbar')?.addEventListener('touchstart',saveRange,{capture:true,passive:true});document.addEventListener('selectionchange',saveRange);
+  const applyBlock=tag=>{const range=restoreRange();if(!range)return;let block=savedBlock&&editor.contains(savedBlock)?savedBlock:null;let node=range.commonAncestorContainer.nodeType===1?range.commonAncestorContainer:range.commonAncestorContainer.parentElement;if(!block)block=findBlock(node);if(!block||block===editor||!editor.contains(block)){block=document.createElement(tag);block.appendChild(range.extractContents());range.insertNode(block);}else{const replacement=document.createElement(tag);if(block.hasAttribute('style'))replacement.setAttribute('style',block.getAttribute('style'));while(block.firstChild)replacement.appendChild(block.firstChild);block.replaceWith(replacement);block=replacement;}savedBlock=block;const sel=window.getSelection();const next=document.createRange();next.selectNodeContents(block);sel.removeAllRanges();sel.addRange(next);savedRange=next.cloneRange();sync();};
+  editor.addEventListener('input',()=>{saveRange();sync();});editor.addEventListener('keyup',saveRange);editor.addEventListener('mouseup',saveRange);editor.addEventListener('pointerup',saveRange);editor.addEventListener('touchend',()=>saveRange());
+  wrap.querySelector('.rich-toolbar')?.addEventListener('pointerdown',saveRange,true);wrap.querySelector('.rich-toolbar')?.addEventListener('mousedown',saveRange,true);wrap.querySelector('.rich-toolbar')?.addEventListener('touchstart',saveRange,{capture:true,passive:true});document.addEventListener('selectionchange',saveRange);
   wrap.querySelectorAll('[data-cmd]').forEach(btn=>btn.addEventListener('click',()=>{const range=restoreRange();if(!range)return;const cmd=btn.dataset.cmd;if(['bold','italic','underline','insertUnorderedList','insertOrderedList','justifyLeft','justifyCenter','justifyRight','removeFormat'].includes(cmd))document.execCommand(cmd,false,null);sync();saveRange();}));
   wrap.querySelector('[data-block]')?.addEventListener('change',e=>{const v=e.target.value;applyBlock(v==='blockquote'?'blockquote':v);});
   wrap.querySelector('[data-size]')?.addEventListener('change',e=>applyInline('font-size',e.target.value));
   wrap.querySelector('[data-font]')?.addEventListener('change',e=>applyInline('font-family',e.target.value));
   wrap.querySelector('[data-color]')?.addEventListener('input',e=>applyInline('color',e.target.value));
   wrap.querySelector('[data-link]')?.addEventListener('click',()=>{const range=restoreRange();if(!range)return;const url=prompt('Enter the web address for this link (https://...)');if(url&&/^https?:\/\//i.test(url)){document.execCommand('createLink',false,url);sync();saveRange();}});
-  source.addEventListener('change',()=>{editor.innerHTML=cleanEditorHtml(source.value);sync();});
+  source.addEventListener('change',()=>{editor.innerHTML=cleanEditorHtml(source.value);savedBlock=null;savedRange=null;sync();});
  });
-}function setRichValue(id,value){const editor=$(id+'Editor'),source=$(id),preview=$(id+'Preview');if(!editor||!source)return;const html=cleanEditorHtml(value||'');source.value=html;editor.innerHTML=html;if(preview)preview.innerHTML=html;}
+}
+function setRichValue(id,value){const editor=$(id+'Editor'),source=$(id),preview=$(id+'Preview');if(!editor||!source)return;const html=cleanEditorHtml(value||'');source.value=html;editor.innerHTML=html;if(preview)preview.innerHTML=html;}
 function resetRichValue(id){setRichValue(id,'');}
 initRichEditors();
 async function verifyManager(){const {data,error}=await db.rpc('is_derby_manager');if(error||data!==true){await db.auth.signOut();$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');$('signOut').classList.add('hidden');setStatus('loginMsg',error?'Manager verification failed: '+error.message:'This account is not authorised as a Derby Star FC official.');return false;}return true;}
