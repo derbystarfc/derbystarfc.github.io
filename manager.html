@@ -81,9 +81,11 @@ function initRichEditors(){
   const restoreRange=()=>{const sel=window.getSelection();if(!savedRange||!sel)return null;editor.focus();sel.removeAllRanges();const restored=savedRange.cloneRange();sel.addRange(restored);return restored;};
   const sync=()=>{source.value=cleanEditorHtml(editor.innerHTML);if(preview)preview.innerHTML=source.value;};
   const applyInline=(property,value)=>{
-   const range=restoreRange();
+   // Use the remembered heading before refocusing the editor; this avoids
+   // iPhone Safari moving the caret into the following editable area.
    let block=savedBlock&&editor.contains(savedBlock)?savedBlock:null;
-   if(!block&&range){const a=findBlock(range.startContainer),b=findBlock(range.endContainer);if(a&&a===b&&editor.contains(a))block=a;}
+   let range=null;
+   if(!block){range=restoreRange();if(range){const a=findBlock(range.startContainer),b=findBlock(range.endContainer);if(a&&a===b&&editor.contains(a))block=a;}}
    if(block&&/^H[234]$/.test(block.tagName)){
     block.style.setProperty(property,value,'important');
     block.querySelectorAll('span').forEach(span=>span.style.setProperty(property,value,'important'));
@@ -95,7 +97,29 @@ function initRichEditors(){
    else{span.appendChild(range.extractContents());range.insertNode(span);const sel=window.getSelection();sel.removeAllRanges();const next=document.createRange();next.selectNodeContents(span);sel.addRange(next);savedRange=next.cloneRange();}
    savedBlock=findBlock(span);sync();
   };
-  const applyBlock=tag=>{const range=restoreRange();if(!range)return;let block=savedBlock&&editor.contains(savedBlock)?savedBlock:null;let node=range.commonAncestorContainer.nodeType===1?range.commonAncestorContainer:range.commonAncestorContainer.parentElement;if(!block)block=findBlock(node);if(!block||block===editor||!editor.contains(block)){block=document.createElement(tag);block.appendChild(range.extractContents());range.insertNode(block);}else{const replacement=document.createElement(tag);if(block.hasAttribute('style'))replacement.setAttribute('style',block.getAttribute('style'));while(block.firstChild)replacement.appendChild(block.firstChild);block.replaceWith(replacement);block=replacement;}savedBlock=block;const sel=window.getSelection();const next=document.createRange();next.selectNodeContents(block);sel.removeAllRanges();sel.addRange(next);savedRange=next.cloneRange();sync();};
+  const applyBlock=tag=>{
+   // Changing a toolbar select blurs the editor on iPhone. Prefer savedBlock
+   // so the selected heading is changed without forcing focus into another box.
+   let block=savedBlock&&editor.contains(savedBlock)?savedBlock:null;
+   let range=null;
+   if(!block){
+    range=restoreRange();if(!range)return;
+    const node=range.commonAncestorContainer.nodeType===1?range.commonAncestorContainer:range.commonAncestorContainer.parentElement;
+    block=findBlock(node);
+   }
+   if(!block||block===editor||!editor.contains(block)){
+    if(!range){range=restoreRange();if(!range)return;}
+    block=document.createElement(tag);block.appendChild(range.extractContents());range.insertNode(block);
+   }else{
+    const replacement=document.createElement(tag);
+    if(block.hasAttribute('style'))replacement.setAttribute('style',block.getAttribute('style'));
+    while(block.firstChild)replacement.appendChild(block.firstChild);
+    block.replaceWith(replacement);block=replacement;
+   }
+   savedBlock=block;
+   const sel=window.getSelection();const next=document.createRange();next.selectNodeContents(block);
+   sel.removeAllRanges();sel.addRange(next);savedRange=next.cloneRange();sync();
+  };
   editor.addEventListener('input',()=>{saveRange();sync();});editor.addEventListener('keyup',saveRange);editor.addEventListener('mouseup',saveRange);editor.addEventListener('pointerup',saveRange);editor.addEventListener('touchend',()=>saveRange());
   wrap.querySelector('.rich-toolbar')?.addEventListener('pointerdown',saveRange,true);wrap.querySelector('.rich-toolbar')?.addEventListener('mousedown',saveRange,true);wrap.querySelector('.rich-toolbar')?.addEventListener('touchstart',saveRange,{capture:true,passive:true});document.addEventListener('selectionchange',saveRange);
   wrap.querySelectorAll('[data-cmd]').forEach(btn=>btn.addEventListener('click',()=>{const range=restoreRange();if(!range)return;const cmd=btn.dataset.cmd;if(['bold','italic','underline','insertUnorderedList','insertOrderedList','justifyLeft','justifyCenter','justifyRight','removeFormat'].includes(cmd))document.execCommand(cmd,false,null);sync();saveRange();}));
