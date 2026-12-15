@@ -1509,9 +1509,79 @@ recordForm?.addEventListener('submit',async e=>{
  catch(err){status.textContent=err.message||'Could not save this record. Check the SQL setup.';}finally{btn.disabled=false;}
 });
 
+// Load manager-published club news from Supabase while preserving the existing archive stories.
+async function loadPublicClubNews(){
+ const track=document.getElementById('clubNewsTrack');
+ const carousel=document.querySelector('#news .club-news-carousel');
+ if(!db||!track||!carousel)return;
+ const {data,error}=await db.from('club_news')
+  .select('id,title,body,image_url,published_at,created_at')
+  .eq('status','PUBLISHED')
+  .order('published_at',{ascending:false});
+ if(error){console.error('Could not load published club news:',error);return;}
+ const rows=Array.isArray(data)?data:[];
+ // Remove only cards created by this live loader, never the club's existing archive entries.
+ track.querySelectorAll('[data-supabase-club-news="true"]').forEach(node=>node.remove());
+ rows.forEach(item=>{
+  const article=document.createElement('article');
+  article.className='club-news-slide';
+  article.dataset.supabaseClubNews='true';
+  article.dataset.date=item.published_at||item.created_at||'';
+  const title=String(item.title||'Club news');
+  const body=String(item.body||'');
+  const image=String(item.image_url||'');
+  const safeImage=/^https:\/\//i.test(image)||/^http:\/\//i.test(image)?image:'';
+  const paragraphs=body.split(/\n\s*\n/).map(part=>part.trim()).filter(Boolean);
+  article.innerHTML=`${safeImage?`<a href="${esc(safeImage)}" target="_blank" rel="noopener noreferrer"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;cursor:pointer;"></a>`:''}<h4>${esc(title)}</h4>${paragraphs.length?paragraphs.map(part=>`<p>${esc(part).replace(/\n/g,'<br>')}</p>`).join(''):(body?`<p>${esc(body)}</p>`:'')}`;
+  track.appendChild(article);
+ });
+ // Rebuild the carousel controls so the new Supabase cards are included in navigation.
+ const oldPrevious=document.getElementById('clubNewsPrev');
+ const oldNext=document.getElementById('clubNewsNext');
+ const previous=oldPrevious.cloneNode(true);
+ const next=oldNext.cloneNode(true);
+ oldPrevious.replaceWith(previous);
+ oldNext.replaceWith(next);
+ const position=document.getElementById('clubNewsPosition');
+ const slides=Array.from(track.querySelectorAll('.club-news-slide'))
+  .sort((a,b)=>new Date(b.dataset.date||0)-new Date(a.dataset.date||0));
+ slides.forEach(slide=>track.appendChild(slide));
+ let current=0;
+ function sizeTrack(){
+  let tallest=0;
+  slides.forEach(slide=>{
+   const wasHidden=slide.hidden;
+   const oldPosition=slide.style.position;
+   const oldVisibility=slide.style.visibility;
+   slide.hidden=false;slide.style.position='absolute';slide.style.visibility='hidden';slide.style.width=track.clientWidth+'px';
+   tallest=Math.max(tallest,slide.scrollHeight);
+   slide.hidden=wasHidden;slide.style.position=oldPosition;slide.style.visibility=oldVisibility;slide.style.width='';
+  });
+  track.style.minHeight=tallest+'px';
+ }
+ function showSlide(index,direction){
+  if(!slides.length){position.textContent='0 / 0';previous.disabled=true;next.disabled=true;return;}
+  current=Math.max(0,Math.min(index,slides.length-1));
+  slides.forEach((slide,i)=>{
+   slide.hidden=i!==current;
+   slide.classList.remove('slide-forward','slide-backward','is-active');
+   if(i===current){slide.classList.add('is-active');if(direction)slide.classList.add(direction);}
+  });
+  position.textContent=(current+1)+' / '+slides.length;
+  previous.disabled=current===0;next.disabled=current===slides.length-1;
+  sizeTrack();
+ }
+ previous.addEventListener('click',()=>showSlide(current-1,'slide-backward'));
+ next.addEventListener('click',()=>showSlide(current+1,'slide-forward'));
+ showSlide(0);
+ window.addEventListener('resize',sizeTrack);
+ track.querySelectorAll('img').forEach(img=>{if(!img.complete)img.addEventListener('load',sizeTrack,{once:true});});
+}
+
 const menuToggle=document.getElementById('menuToggle'),mainNav=document.getElementById('mainNav');
 menuToggle?.addEventListener('click',()=>{const open=mainNav.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));menuToggle.textContent=open?'✕':'☰'});
 mainNav?.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{mainNav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.textContent='☰'}));
 loadTeamStats();
 loadApproved();
+loadPublicClubNews();
 </script></body></html>
