@@ -33,6 +33,10 @@ else{
    const name=isTblaq?'Gbadebo Oluwatobiloba':p.full_name;
    const bio=isTblaq?'Gbadebo has loved playing football since childhood. His strengths are dribbling and speed. He is hardworking, a good listener, a team player, determined and always ready to conquer challenges.':(p.bio||'This player biography has not been added yet.');
    document.title=`${name} | Derby Star FC Player Biography`;
+    const profileUrl=`https://derbystarfc.github.io/player-bio.html?id=${encodeURIComponent(p.id)}`;
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href',profileUrl);
+    document.querySelector('meta[name="description"]')?.setAttribute('content',`${name} is an approved ${p.position||'football'} player at Derby Star FC in Ota, Ogun State, Nigeria.`);
+
    root.innerHTML=`${p.photo_url?`<img class="photo" src="${esc(p.photo_url)}" alt="${esc(name)}">`:''}<div class="content"><div class="eyebrow">Official Player Profile</div><h1 class="name">${esc(name)} ${isTblaq?'<span class="tag">TBLAQ</span>':''}</h1><div class="meta"><strong>Position:</strong> ${esc(isTblaq?'Right Winger (RW)':p.position||'Not stated')}<br><strong>Jersey number:</strong> ${isTblaq?'#17':'Not stated'}<br><strong>Preferred foot:</strong> ${esc(p.preferred_foot||'Not stated')}<br><strong>Previous club:</strong> ${esc(p.previous_club||'Not stated')}</div><div class="bio">${esc(bio)}</div></div>`;
   }
  }catch(e){root.innerHTML='<div class="error">Unable to load this player biography right now. Please try again later.</div>';console.error(e);}

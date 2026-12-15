@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://derbystarfc.github.io/index.html</loc></url>
+  <url><loc>https://derbystarfc.github.io/</loc></url>
   <url><loc>https://derbystarfc.github.io/fixtures.html</loc></url>
+  <url><loc>https://derbystarfc.github.io/news.html</loc></url>
+  <url><loc>https://derbystarfc.github.io/updates.html</loc></url>
   <url><loc>https://derbystarfc.github.io/players.html</loc></url>
   <url><loc>https://derbystarfc.github.io/player-bio.html</loc></url>
   <url><loc>https://derbystarfc.github.io/coach.html</loc></url>
-  <url><loc>https://derbystarfc.github.io/manager.html</loc></url>
+  <url><loc>https://derbystarfc.github.io/story.html</loc></url>
   <url><loc>https://derbystarfc.github.io/justjohn-fc-vs-derby-star-fc-friendly-december-4-2026.html</loc></url>
   <url><loc>https://derbystarfc.github.io/hayfash-defeat-derby-star-fc-5-2-november-26-2026.html</loc></url>
   <url><loc>https://derbystarfc.github.io/cway-fc-vs-derby-star-fc-match-report-december-8-2026.html</loc></url>
-  <url><loc>https://derbystarfc.github.io/sango-all-stars-vs-derby-star-fc-match-report-december-14-2026.html</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://derbystarfc.github.io/news.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://derbystarfc.github.io/sango-all-stars-vs-derby-star-fc-match-report-december-14-2026.html</loc></url>
 </urlset>

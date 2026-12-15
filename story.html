@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07133e"><meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="description" content="Official Derby Star FC story, club update, match report or fixture details from Ota, Ogun State, Nigeria.">
+<link rel="canonical" href="https://derbystarfc.github.io/story.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Derby Star FC">
+<meta property="og:title" content="Derby Star FC | Official Club Story"><meta property="og:description" content="Official club news, updates, match reports and fixture details.">
+<meta property="og:url" content="https://derbystarfc.github.io/story.html">
+<title>Derby Star FC | Official Club Story</title>
+<style>
+:root{--navy:#07133e;--gold:#d9b44a;--ink:#17213b;--muted:#65708a;--bg:#f4f6fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Arial,sans-serif}
+header,footer{background:var(--navy);color:#fff;padding:20px 18px}.inner{max-width:900px;margin:auto}
+header a,footer a{color:#fff;text-decoration:none;font-weight:800}main{max-width:900px;margin:34px auto 60px;padding:0 18px}
+.card{background:#fff;border:1px solid #e3e8f1;border-radius:16px;padding:clamp(18px,4vw,34px);box-shadow:0 8px 28px #07133e0c}
+.kicker{color:#967515;font-size:12px;font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+h1{color:var(--navy);font-size:clamp(29px,6vw,46px);line-height:1.15;margin:8px 0 10px}
+.meta{color:var(--muted);font-size:14px;margin-bottom:20px}.story-image{width:100%;height:auto;max-height:620px;object-fit:contain;display:block;border-radius:12px;margin:18px 0;background:#f2f4f8}
+.body{overflow-wrap:anywhere}.body p{margin:0 0 1em}.body h2,.body h3,.body h4{color:var(--navy);line-height:1.25}.body a{color:#755900}
+.back{display:inline-block;margin:0 0 18px;color:var(--navy);font-weight:800;text-decoration:none}
+.notice{padding:18px;background:#fff;border-radius:12px;color:var(--muted)}
+</style>
+<script type="application/ld+json" id="storySchema">{"@context":"https://schema.org","@type":"Article","headline":"Derby Star FC official story","publisher":{"@type":"SportsTeam","name":"Derby Star FC","url":"https://derbystarfc.github.io/"}}</script>
+</head><body>
+<header><div class="inner"><a href="index.html">DERBY STAR FC</a><span style="float:right"><a href="news.html">News &amp; Media</a></span></div></header>
+<main><a class="back" id="backLink" href="index.html">← Back to Derby Star FC</a>
+<article class="card" id="story" aria-live="polite"><p class="notice">Loading the published Derby Star FC story…</p></article></main>
+<footer><div class="inner">Derby Star FC · Ota, Ogun State, Nigeria · Fight for Glory</div></footer>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const db=createClient('https://naeobofkxydobzdzhsiq.supabase.co','sb_publishable_5tTsV1siTHRheib-qVcIdA__MuP49w6');
+const params=new URLSearchParams(location.search),type=params.get('type'),id=params.get('id'),root=document.getElementById('story');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function safeRichText(value){
+ const doc=new DOMParser().parseFromString(String(value||''),'text/html');
+ const allowed=new Set(['P','BR','STRONG','B','EM','I','U','UL','OL','LI','H2','H3','H4','BLOCKQUOTE','A','SPAN','FONT','DIV']);
+ function clean(node){[...node.childNodes].forEach(child=>{
+  if(child.nodeType===1){
+   if(!allowed.has(child.tagName)){child.replaceWith(...child.childNodes);return;}
+   for(const a of [...child.attributes]){
+    const name=a.name.toLowerCase(),val=a.value;
+    if(child.tagName==='A'&&name==='href'&&/^(https?:|mailto:)/i.test(val))continue;
+    if(name==='style'){
+     const safe=[];val.split(';').forEach(rule=>{const m=rule.match(/^\s*(color|text-align|font-size|font-family)\s*:\s*([^;]+)\s*$/i);if(!m)return;
+      const prop=m[1].toLowerCase(),v=m[2];
+      if((prop==='color'&&/^(#[0-9a-f]{3,8}|[a-z]{3,20}|rgb\([0-9%,. ]+\))$/i.test(v))||(prop==='text-align'&&/^(left|right|center|justify)$/i.test(v))||(prop==='font-size'&&/^\d{1,2}(px|pt|em|rem|%)$/i.test(v))||(prop==='font-family'&&/^(Arial|Georgia|Verdana|Tahoma|Trebuchet MS|Courier New)(,\s*(sans-serif|serif|monospace))?$/i.test(v)))safe.push(prop+':'+v);
+     });if(safe.length){child.setAttribute('style',safe.join(';'));continue;}
+    }child.removeAttribute(a.name);
+   }clean(child);
+  }else if(child.nodeType!==3)child.remove();
+ });}clean(doc.body);return doc.body.innerHTML;
+}
+function bodyHtml(value){const raw=String(value||'');if(!raw)return '<p>Further details have not been added yet.</p>';
+ if(/<\/?(p|br|strong|b|em|i|u|ul|ol|li|h[2-4]|blockquote|a|span|font|div)\b/i.test(raw))return safeRichText(raw);
+ return raw.split(/\n\s*\n/).map(x=>'<p>'+esc(x).replace(/\n/g,'<br>')+'</p>').join('');}
+function dateText(v){if(!v)return '';const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});}
+function unavailable(msg){root.innerHTML='<p class="notice">'+esc(msg)+'</p>';}
+const configs={
+ club_news:{table:'club_news',select:'id,title,body,image_url,published_at,created_at',label:'Club News',back:'news.html'},
+ club_updates:{table:'club_updates',select:'id,title,body,image_url,published_at,created_at',label:'Club Update',back:'index.html#club-updates-section'},
+ match_reports:{table:'match_reports',select:'id,title,opponent,match_date,scoreline,venue,body,image_url,published_at,created_at',label:'Match Report',back:'news.html'},
+ upcoming_fixtures:{table:'upcoming_fixtures',select:'id,opponent,match_date,kick_off,venue,description,image_url,status,published_at,created_at',label:'Upcoming Fixture',back:'fixtures.html'}
+};
+if(!id||!configs[type])unavailable('This Derby Star FC page link is incomplete. Please return to the website and open the story again.');
+else{const cfg=configs[type];try{
+ const {data,error}=await db.from(cfg.table).select(cfg.select).eq('id',id).eq('status','PUBLISHED').maybeSingle();if(error)throw error;
+ if(!data)unavailable('This item is not available publicly. It may have been unpublished or removed.');
+ else{
+  const title=type==='upcoming_fixtures'?`Derby Star FC vs ${data.opponent||'Opponent'}`:(data.title||cfg.label);
+  const date=data.match_date||data.published_at||data.created_at,text=type==='upcoming_fixtures'?data.description:data.body;
+  const image=/^https?:\/\//i.test(data.image_url||'')?data.image_url:'';
+  const extra=type==='match_reports'?`<p><strong>Result:</strong> ${esc(data.scoreline||'Not stated')} · <strong>Opponent:</strong> ${esc(data.opponent||'Not stated')} ${data.venue?'· <strong>Venue:</strong> '+esc(data.venue):''}</p>`:'';
+  const fixtureMeta=type==='upcoming_fixtures'?`<p><strong>Kick-off:</strong> ${esc(data.kick_off||'To be confirmed')} · <strong>Venue:</strong> ${esc(data.venue||'To be confirmed')}</p>`:'';
+  root.innerHTML=`<div class="kicker">${cfg.label}</div><h1>${esc(title)}</h1><div class="meta">${dateText(date)} · Derby Star FC · Ota, Ogun State, Nigeria</div>${image?`<img class="story-image" src="${esc(image)}" alt="${esc(title)}">`:''}<div class="body">${extra}${fixtureMeta}${bodyHtml(text)}</div>`;
+  document.title=`${title} | ${cfg.label} | Derby Star FC`;
+  const desc=(String(text||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()||`${cfg.label} from Derby Star FC, Ota, Ogun State, Nigeria.`).slice(0,155);
+  document.querySelector('meta[name="description"]').setAttribute('content',desc);
+  document.querySelector('meta[property="og:title"]').setAttribute('content',document.title);
+  document.querySelector('meta[property="og:description"]').setAttribute('content',desc);
+  if(image)document.querySelector('meta[property="og:image"]')?.setAttribute('content',image);
+  const canonical=`https://derbystarfc.github.io/story.html?type=${encodeURIComponent(type)}&id=${encodeURIComponent(id)}`;
+  document.querySelector('link[rel="canonical"]').setAttribute('href',canonical);
+  document.querySelector('meta[property="og:url"]').setAttribute('content',canonical);
+  document.getElementById('backLink').href=cfg.back;
+  const schema={"@context":"https://schema.org","@type":type==='upcoming_fixtures'?'SportsEvent':'Article',"headline":title,"name":title,"description":desc,"url":canonical,"datePublished":date||undefined,"image":image||undefined,"publisher":{"@type":"SportsTeam","name":"Derby Star FC","url":"https://derbystarfc.github.io/"}};
+  document.getElementById('storySchema').textContent=JSON.stringify(schema);
+ }
+}catch(e){console.error('Unable to load Derby Star FC story:',e);unavailable('This story could not be loaded right now. Please refresh and try again.');}}
+</script></body></html>

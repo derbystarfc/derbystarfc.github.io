@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07133e"><meta name="robots" content="index,follow">
+<meta name="description" content="Official Derby Star FC club updates, announcements, training news and activities from Ota, Ogun State, Nigeria.">
+<link rel="canonical" href="https://derbystarfc.github.io/updates.html"><title>Derby Star FC Club Updates | Official Announcements</title>
+<style>:root{--navy:#07133e;--gold:#d9b44a;--ink:#17213b;--muted:#65708a;--bg:#f4f6fb}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Arial,sans-serif}.top,footer{background:var(--navy);color:#fff;padding:20px 18px}.inner{max-width:900px;margin:auto}.top a,footer a{color:#fff;text-decoration:none;font-weight:800}.hero{background:var(--navy);color:#fff;padding:34px 18px}.hero h1{font-size:clamp(30px,6vw,46px);margin:8px 0}.hero p{color:#e1e7f6}main{max-width:900px;margin:30px auto 55px;padding:0 18px}.update{background:#fff;border:1px solid #e3e8f1;border-radius:14px;padding:20px;margin:16px 0}.update h2{color:var(--navy);margin:0}.meta{color:var(--muted);font-size:14px}.update img{width:100%;height:auto;max-height:480px;object-fit:contain;border-radius:10px;margin:12px 0}.update a{color:#755900;font-weight:800}</style></head>
+<body><header class="top"><div class="inner"><a href="index.html">DERBY STAR FC</a><span style="float:right"><a href="news.html">News &amp; Match Reports</a></span></div></header>
+<section class="hero"><div class="inner"><div>FIGHT FOR GLORY</div><h1>Official Club Updates</h1><p>Club announcements, player news, training updates and activities from Derby Star FC, Ota, Ogun State, Nigeria.</p></div></section>
+<main id="updates" aria-live="polite"><p>Loading published club updates…</p></main>
+<footer><div class="inner">Derby Star FC · Ota, Ogun State, Nigeria · Fight for Glory</div></footer>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const db=createClient('https://naeobofkxydobzdzhsiq.supabase.co','sb_publishable_5tTsV1siTHRheib-qVcIdA__MuP49w6');
+const host=document.getElementById('updates'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+try{
+ const {data,error}=await db.from('club_updates').select('id,title,body,image_url,published_at,created_at').eq('status','PUBLISHED').order('published_at',{ascending:false});
+ if(error)throw error;
+ if(!data?.length)host.innerHTML='<p class="update">There are no published club updates at the moment. Please check back soon.</p>';
+ else host.innerHTML=data.map(item=>{
+  const title=item.title||'Club Update',stamp=item.published_at||item.created_at;
+  const d=stamp?new Date(stamp).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'Date not stated';
+  const summary=String(item.body||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,260);
+  const image=/^https?:\/\//i.test(item.image_url||'')?`<img src="${esc(item.image_url)}" alt="${esc(title)}">`:'';
+  return `<article class="update"><h2>${esc(title)}</h2><div class="meta">${d} · Derby Star FC Club Update</div>${image}<p>${esc(summary||'Open this update to read the full announcement.')}</p><a href="story.html?type=club_updates&amp;id=${encodeURIComponent(item.id)}">Read full club update</a></article>`;
+ }).join('');
+}catch(e){console.error(e);host.innerHTML='<p class="update">Club updates could not be loaded right now. Please refresh later.</p>';}
+</script></body></html>
