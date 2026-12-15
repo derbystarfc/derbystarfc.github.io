@@ -32,7 +32,7 @@ async function load(table,hostId,type,label,select,sortField){
    const summary=String(item.body||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,220);
    const image=/^https?:\/\//i.test(item.image_url||'')?`<img src="${esc(item.image_url)}" alt="${esc(title)}" style="width:100%;max-height:300px;object-fit:contain;border-radius:9px;margin:10px 0;">`:'';
    const extra=type==='match_reports'&&item.scoreline?`<p><strong>Full time:</strong> ${esc(item.scoreline)}</p>`:'';
-   return `<article class="article"><h3>${esc(title)}</h3><div class="meta">${date(stamp)} · ${label}</div>${image}${extra}<p>${esc(summary||'Open this item to read the full details.')}</p><a href="story.html?type=${type}&amp;id=${encodeURIComponent(item.id)}">Read full ${label.toLowerCase()}</a></article>`;
+   return `<article class="article"><h3>${esc(title)}</h3><div class="meta">${date(stamp)} · ${label}</div>${image}${extra}<p>${esc(summary||'Open this item to read the full details.')}</p><a href="stories/${type}/${encodeURIComponent(item.id)}.html">Read full ${label.toLowerCase()}</a></article>`;
   }).join('');
  }catch(e){console.error('Archive load failed:',e);host.innerHTML='<p>These published items could not be loaded right now. Please refresh later.</p>';}
 }

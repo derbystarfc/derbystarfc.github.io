@@ -20,7 +20,7 @@ try{
   const d=stamp?new Date(stamp).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'Date not stated';
   const summary=String(item.body||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,260);
   const image=/^https?:\/\//i.test(item.image_url||'')?`<img src="${esc(item.image_url)}" alt="${esc(title)}">`:'';
-  return `<article class="update"><h2>${esc(title)}</h2><div class="meta">${d} · Derby Star FC Club Update</div>${image}<p>${esc(summary||'Open this update to read the full announcement.')}</p><a href="story.html?type=club_updates&amp;id=${encodeURIComponent(item.id)}">Read full club update</a></article>`;
+  return `<article class="update"><h2>${esc(title)}</h2><div class="meta">${d} · Derby Star FC Club Update</div>${image}<p>${esc(summary||'Open this update to read the full announcement.')}</p><a href="stories/club_updates/${encodeURIComponent(item.id)}.html">Read full club update</a></article>`;
  }).join('');
 }catch(e){console.error(e);host.innerHTML='<p class="update">Club updates could not be loaded right now. Please refresh later.</p>';}
 </script></body></html>

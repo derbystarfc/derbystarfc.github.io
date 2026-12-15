@@ -1379,7 +1379,7 @@ async function loadPublicClubNews(){
   const image=String(item.image_url||'');
   const safeImage=/^https:\/\//i.test(image)||/^http:\/\//i.test(image)?image:'';
   const formattedBody=renderBodyContent(body);
-  article.innerHTML=`${safeImage?`<a href="${esc(safeImage)}" target="_blank" rel="noopener noreferrer"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;cursor:pointer;"></a>`:''}<h4>${esc(title)}</h4>${formattedBody}<p style="margin-top:12px;"><a class="story-link" href="story.html?type=club_news&amp;id=${encodeURIComponent(item.id)}">Read full club news</a></p>`;
+  article.innerHTML=`${safeImage?`<a href="${esc(safeImage)}" target="_blank" rel="noopener noreferrer"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;cursor:pointer;"></a>`:''}<h4>${esc(title)}</h4>${formattedBody}<p style="margin-top:12px;"><a class="story-link" href="stories/club_news/${encodeURIComponent(item.id)}.html">Read full club news</a></p>`;
   track.appendChild(article);
  });
  // Rebuild the carousel controls so the new Supabase cards are included in navigation.
@@ -1477,7 +1477,7 @@ function renderSafeRichText(html){const doc=new DOMParser().parseFromString(Stri
  const image=String(item.image_url||'');
  const safeImage=/^https?:\/\//i.test(image)?image:'';
  const formattedBody=renderBodyContent(body);
- article.innerHTML=`<div class="result-card update-match-card"><span class="result-status">MATCH REPORT</span><h3 style="color:#fff;text-align:center;margin:0 0 14px;">${esc(title)}</h3><div class="result-scoreline"><div class="result-team">DERBY STAR FC</div><div class="result-score">${esc(score)}</div><div class="result-team">${esc(opponent)}</div></div><p class="result-date">${esc(item.match_date||'')}${venue?' · '+esc(venue):''}</p>${safeImage?`<a href="${esc(safeImage)}" target="_blank" rel="noopener noreferrer"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;margin:12px auto;"></a>`:''}${formattedBody?`<div class="report-rich-body" style="color:#fff;text-align:left;">${formattedBody}</div>`:'' }<p style="text-align:center;margin:16px 0 0;"><a class="story-link" href="story.html?type=match_reports&amp;id=${encodeURIComponent(item.id)}">Read full match report</a></p></div>`;
+ article.innerHTML=`<div class="result-card update-match-card"><span class="result-status">MATCH REPORT</span><h3 style="color:#fff;text-align:center;margin:0 0 14px;">${esc(title)}</h3><div class="result-scoreline"><div class="result-team">DERBY STAR FC</div><div class="result-score">${esc(score)}</div><div class="result-team">${esc(opponent)}</div></div><p class="result-date">${esc(item.match_date||'')}${venue?' · '+esc(venue):''}</p>${safeImage?`<a href="${esc(safeImage)}" target="_blank" rel="noopener noreferrer"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;margin:12px auto;"></a>`:''}${formattedBody?`<div class="report-rich-body" style="color:#fff;text-align:left;">${formattedBody}</div>`:'' }<p style="text-align:center;margin:16px 0 0;"><a class="story-link" href="stories/match_reports/${encodeURIComponent(item.id)}.html">Read full match report</a></p></div>`;
  return article;
 }
 
@@ -1489,7 +1489,7 @@ function renderClubUpdateCard(item){
  const image=String(item.image_url||'');
  const safeImage=/^https?:\/\//i.test(image)?image:'';
  const formattedBody=renderBodyContent(body);
- article.innerHTML=`<div class="panel">${safeImage?`<a href="${esc(safeImage)}" target="_blank" rel="noopener noreferrer"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;margin-bottom:14px;"></a>`:''}<h3>${esc(title)}</h3>${formattedBody||'<p class="notice">No additional details provided.</p>'}<p class="story-link-wrap"><a class="story-link" href="story.html?type=club_updates&amp;id=${encodeURIComponent(item.id)}">Read full club update</a></p></div>`;
+ article.innerHTML=`<div class="panel">${safeImage?`<a href="${esc(safeImage)}" target="_blank" rel="noopener noreferrer"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;margin-bottom:14px;"></a>`:''}<h3>${esc(title)}</h3>${formattedBody||'<p class="notice">No additional details provided.</p>'}<p class="story-link-wrap"><a class="story-link" href="stories/club_updates/${encodeURIComponent(item.id)}.html">Read full club update</a></p></div>`;
  return article;
 }
 

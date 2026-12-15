@@ -94,7 +94,7 @@ async function loadUpcomingFixtures() {
     host.innerHTML = data.map(item => {
       const image = /^https?:\/\//i.test(item.image_url || '') ? item.image_url : '';
       const description = renderDescription(item.description);
-      return `<article class="fixture-card"><h3>Derby Star FC vs ${esc(item.opponent || 'Opponent')}</h3><p class="fixture-meta">${formatDate(item.match_date)} · ${esc(item.kick_off || 'Kick-off time TBC')} · ${esc(item.venue || 'Venue TBC')}</p>${image ? `<a href="${esc(image)}" target="_blank" rel="noopener noreferrer"><img class="fixture-poster" src="${esc(image)}" alt="${esc('Derby Star FC vs '+(item.opponent||'Opponent'))} poster" loading="lazy"></a>` : ''}${description ? `<div class="fixture-description">${description}</div>` : ''}<p><a class="fixture-detail-link" href="story.html?type=upcoming_fixtures&amp;id=${encodeURIComponent(item.id)}">View fixture details</a></p></article>`;
+      return `<article class="fixture-card"><h3>Derby Star FC vs ${esc(item.opponent || 'Opponent')}</h3><p class="fixture-meta">${formatDate(item.match_date)} · ${esc(item.kick_off || 'Kick-off time TBC')} · ${esc(item.venue || 'Venue TBC')}</p>${image ? `<a href="${esc(image)}" target="_blank" rel="noopener noreferrer"><img class="fixture-poster" src="${esc(image)}" alt="${esc('Derby Star FC vs '+(item.opponent||'Opponent'))} poster" loading="lazy"></a>` : ''}${description ? `<div class="fixture-description">${description}</div>` : ''}<p><a class="fixture-detail-link" href="stories/upcoming_fixtures/${encodeURIComponent(item.id)}.html">View fixture details</a></p></article>`;
     }).join('');
   } catch (error) {
     host.innerHTML = '<p class="notice">Fixtures could not be loaded right now. Please refresh this page later.</p>';
