@@ -51,12 +51,13 @@ function renderSafeRichText(html) {
           if (name === 'style') {
             const safe = [];
             value.split(';').forEach(rule => {
-              const m = rule.match(/^\s*(color|text-align|font-size)\s*:\s*([^;]+)\s*$/i);
+              const m = rule.match(/^\s*(color|text-align|font-size|font-family)\s*:\s*([^;]+)\s*$/i);
               if (!m) return;
               const prop=m[1].toLowerCase(), val=m[2];
               if ((prop==='color' && /^(#[0-9a-f]{3,8}|[a-z]{3,20}|rgb\([0-9%,. ]+\))$/i.test(val)) ||
                   (prop==='text-align' && /^(left|right|center|justify)$/i.test(val)) ||
-                  (prop==='font-size' && /^\d{1,2}(px|pt|em|rem|%)$/i.test(val))) safe.push(prop+':'+val);
+                  (prop==='font-size' && /^\d{1,2}(px|pt|em|rem|%)$/i.test(val)) ||
+                  (prop==='font-family' && /^(Arial|Georgia|Verdana|Tahoma|Trebuchet MS|Courier New)(,\s*(sans-serif|serif|monospace))?$/i.test(val))) safe.push(prop+':'+val);
             });
             if (safe.length) { child.setAttribute('style', safe.join(';')); continue; }
           }
