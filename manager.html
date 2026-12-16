@@ -182,7 +182,17 @@ function renderApps(){const rows=applications.filter(a=>a.status===playerStatus)
 $('apps').addEventListener('click',async e=>{const b=e.target.closest('[data-player-id]');if(!b)return;b.disabled=true;const {error}=await db.from('player_applications').update({status:b.dataset.playerAction,reviewed_at:new Date().toISOString()}).eq('id',b.dataset.playerId);if(error)setStatus('playerMsg','Could not update player: '+error.message);else setStatus('playerMsg','Player status updated.');await loadApps();});
 $('refreshPlayers').addEventListener('click',loadApps);
 async function uploadMedia(file){if(!file)return null;if(!file.type.startsWith('image/'))throw new Error('Please choose a valid image.');if(file.size>8*1024*1024)throw new Error('Please use an image smaller than 8 MB.');const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path=`club-content/${crypto.randomUUID()}.${ext}`;const {error}=await db.storage.from('player-photos').upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return {path,url:db.storage.from('player-photos').getPublicUrl(path).data.publicUrl};}
-function resetForm(type){const form=$(type+'Form');form.reset();$(type+'Id').value='';const cancel=$('cancel'+type[0].toUpperCase()+type.slice(1)+'Edit');if(cancel)cancel.classList.add('hidden');const richIds={news:['newsBody'],clubupdates:['clubupdatesBody'],reports:['reportBody'],fixtures:['fixtureDescription']};(richIds[type]||[]).forEach(resetRichValue);}
+function resetForm(type){
+ const c=configs[type];
+ const form=$(c?.form || type+'Form');
+ if(form && typeof form.reset==='function')form.reset();
+ const recordId=$(c?.id || type+'Id');
+ if(recordId)recordId.value='';
+ const cancel=$(c?.cancel || 'cancel'+type[0].toUpperCase()+type.slice(1)+'Edit');
+ if(cancel)cancel.classList.add('hidden');
+ const richIds={news:['newsBody'],clubupdates:['clubupdatesBody'],reports:['reportBody'],fixtures:['fixtureDescription']};
+ (richIds[type]||[]).forEach(resetRichValue);
+}
 const configs={
  clubupdates:{form:'clubupdatesForm',id:'clubupdatesId',table:'club_updates',list:'clubupdatesList',msg:'clubupdatesMsg',fields:['title','body','status'],file:'clubupdatesImage',cancel:'cancelClubupdatesEdit',map:{title:'clubupdatesTitle',body:'clubupdatesBody',status:'clubupdatesStatus'}},
  news:{form:'newsForm',id:'newsId',table:'club_news',list:'newsList',msg:'newsMsg',fields:['title','body','status'],file:'newsImage',cancel:'cancelNewsEdit',map:{title:'newsTitle',body:'newsBody',status:'newsStatus'}},
