@@ -1362,7 +1362,7 @@ async function loadPublicClubNews(){
  if(!db||!track||!carousel)return;
  const {data,error}=await db.from('club_news')
   .select('id,title,body,image_url,published_at,created_at')
-  .eq('status','PUBLISHED')
+  .ilike('status','published')
   .order('published_at',{ascending:false});
  if(error){console.error('Could not load published club news:',error);return;}
  const rows=Array.isArray(data)?data:[];
@@ -1378,7 +1378,8 @@ async function loadPublicClubNews(){
   const image=String(item.image_url||'');
   const safeImage=/^https:\/\//i.test(image)||/^http:\/\//i.test(image)?image:'';
   const formattedBody=renderBodyContent(body);
-  article.innerHTML=`${safeImage?`<a href="${esc(safeImage)}" target="_blank" rel="noopener noreferrer"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;cursor:pointer;"></a>`:''}<h4>${esc(title)}</h4>${formattedBody}`;
+  const storyUrl=`stories/club_news/${encodeURIComponent(item.id)}.html`;
+  article.innerHTML=`${safeImage?`<a href="${storyUrl}" aria-label="Read full club news: ${esc(title)}"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;cursor:pointer;"></a>`:''}<h4>${esc(title)}</h4>${formattedBody}<p style="text-align:center;margin:14px 0 0;"><a class="btn" href="${storyUrl}">READ FULL CLUB NEWS</a></p>`;
   track.appendChild(article);
  });
  // Rebuild the carousel controls so the new Supabase cards are included in navigation.
@@ -1465,6 +1466,58 @@ function setupDatabaseCarousel(trackId, previousId, nextId, positionId){
  track.querySelectorAll('img').forEach(img=>{if(!img.complete)img.addEventListener('load',sizeTrack,{once:true});});
 }
 
+
+async function loadPublicUpcomingFixtures(){
+ const track=document.getElementById('upcomingFixturesTrack');
+ if(!db||!track)return;
+ const {data,error}=await db.from('upcoming_fixtures')
+  .select('id,opponent,match_date,kick_off,venue,description,image_url,published_at,created_at')
+  .ilike('status','published')
+  .gte('match_date',new Date().toISOString().slice(0,10))
+  .order('match_date',{ascending:true});
+ if(error){console.error('Could not load published upcoming fixtures:',error);return;}
+ const rows=Array.isArray(data)?data:[];
+ if(!rows.length){
+  track.innerHTML='<p class="notice">No upcoming fixtures have been published yet.</p>';
+ }else{
+  track.innerHTML='';
+  rows.forEach(item=>{
+   const title=`Derby Star FC vs ${item.opponent||'Opponent'}`;
+   const storyUrl=`stories/upcoming_fixtures/${encodeURIComponent(item.id)}.html`;
+   const image=String(item.image_url||'');
+   const safeImage=/^https?:\/\//i.test(image)?image:'';
+   const date=item.match_date?new Date(item.match_date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Date to be confirmed';
+   const slide=document.createElement('article');
+   slide.className='club-news-slide';slide.dataset.date=item.match_date||item.published_at||item.created_at||'';
+   slide.innerHTML=`<div class="panel">${safeImage?`<a href="${storyUrl}" aria-label="Read full fixture: ${esc(title)}"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;max-height:420px;object-fit:contain;border-radius:10px;"></a>`:''}<h4>${esc(title)}</h4><p><strong>Date:</strong> ${esc(date)}</p><p><strong>Kick-off:</strong> ${esc(item.kick_off||'To be confirmed')}<br><strong>Venue:</strong> ${esc(item.venue||'To be confirmed')}</p>${renderBodyContent(item.description||'')}<p style="text-align:center;margin-top:14px;"><a class="btn" href="${storyUrl}">VIEW FULL FIXTURE</a></p></div>`;
+   track.appendChild(slide);
+  });
+ }
+ setupDatabaseCarousel('upcomingFixturesTrack','fixturesPrev','fixturesNext','fixturesPosition');
+}
+
+async function loadPublicLatestResults(){
+ const track=document.getElementById('latestResultsTrack');
+ if(!db||!track)return;
+ const {data,error}=await db.from('match_reports')
+  .select('id,title,opponent,match_date,scoreline,venue,published_at,created_at')
+  .ilike('status','published')
+  .order('match_date',{ascending:false});
+ if(error){console.error('Could not load latest published results:',error);return;}
+ const rows=Array.isArray(data)?data:[];
+ if(!rows.length)return;
+ track.innerHTML='';
+ rows.forEach(item=>{
+  const storyUrl=`stories/match_reports/${encodeURIComponent(item.id)}.html`;
+  const slide=document.createElement('article');
+  slide.className='club-news-slide';slide.dataset.date=item.match_date||item.published_at||item.created_at||'';
+  const date=item.match_date?new Date(item.match_date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
+  slide.innerHTML=`<a href="${storyUrl}" aria-label="Read full match report: ${esc(item.title||'Match result')} " style="display:block;text-decoration:none;color:inherit;"><div class="result-card"><span class="result-status">FULL-TIME · VIEW REPORT</span><div class="result-scoreline"><div class="result-team">DERBY STAR FC</div><div class="result-score">${esc(item.scoreline||'—')}</div><div class="result-team">${esc(item.opponent||'OPPONENT')}</div></div><p class="result-date">${esc(date)}${item.venue?' · '+esc(item.venue):''}</p><p style="text-align:center;margin:12px 0 0;color:#d9b44a;font-weight:800;">OPEN FULL MATCH REPORT →</p></div></a>`;
+  track.appendChild(slide);
+ });
+ setupDatabaseCarousel('latestResultsTrack','resultsPrev','resultsNext','resultsPosition');
+}
+
 function renderSafeRichText(html){const doc=new DOMParser().parseFromString(String(html||''),'text/html');const allowed=new Set(['P','BR','STRONG','B','EM','I','U','UL','OL','LI','H2','H3','H4','BLOCKQUOTE','A','SPAN','FONT','DIV']);function clean(node){[...node.childNodes].forEach(child=>{if(child.nodeType===1){if(!allowed.has(child.tagName)){child.replaceWith(...child.childNodes);return;}for(const attr of [...child.attributes]){const name=attr.name.toLowerCase(),value=attr.value;if(child.tagName==='A'&&name==='href'&&/^(https?:|mailto:)/i.test(value))continue;if(child.tagName==='FONT'&&((name==='color'&&/^#[0-9a-f]{3,8}$/i.test(value))||(name==='size'&&/^[1-7]$/.test(value))))continue;if(name==='style'){const safe=[];value.split(';').forEach(rule=>{const m=rule.match(/^\s*(color|text-align|font-size|font-family)\s*:\s*([^;]+)\s*$/i);if(m&&(/^(#[0-9a-f]{3,8}|[a-z]{3,20}|rgb\([0-9%,. ]+\))$/i.test(m[2])&&m[1].toLowerCase()==='color'||/^(left|right|center|justify)$/i.test(m[2])&&m[1].toLowerCase()==='text-align'||/^\d{1,2}(px|pt|em|rem|%)$/i.test(m[2])&&m[1].toLowerCase()==='font-size'||/^(Arial|Georgia|Verdana|Tahoma|Trebuchet MS|Courier New)(,\s*(sans-serif|serif|monospace))?$/i.test(m[2])&&m[1].toLowerCase()==='font-family'))safe.push(m[1].toLowerCase()+':'+m[2]);});if(safe.length){child.setAttribute('style',safe.join(';'));continue;}}child.removeAttribute(attr.name);}clean(child);}else if(child.nodeType!==3){child.remove();}});}clean(doc.body);return doc.body.innerHTML;}
 function renderBodyContent(body){const value=String(body||'');if(/<\/?(p|br|strong|b|em|i|u|ul|ol|li|h[2-4]|blockquote|a|span|font|div)\b/i.test(value))return renderSafeRichText(value);return value.split(/\n\s*\n/).map(part=>part.trim()).filter(Boolean).map(part=>`<p>${esc(part).replace(/\n/g,'<br>')}</p>`).join('');}
 
@@ -1479,7 +1532,8 @@ function renderReportCard(item){
  const image=String(item.image_url||'');
  const safeImage=/^https?:\/\//i.test(image)?image:'';
  const formattedBody=renderBodyContent(body);
- article.innerHTML=`<div class="result-card update-match-card"><span class="result-status">MATCH REPORT</span><h3 style="color:#fff;text-align:center;margin:0 0 14px;">${esc(title)}</h3><div class="result-scoreline"><div class="result-team">DERBY STAR FC</div><div class="result-score">${esc(score)}</div><div class="result-team">${esc(opponent)}</div></div><p class="result-date">${esc(item.match_date||'')}${venue?' · '+esc(venue):''}</p>${safeImage?`<a href="${esc(safeImage)}" target="_blank" rel="noopener noreferrer"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;margin:12px auto;"></a>`:''}${formattedBody?`<div class="report-rich-body" style="color:#fff;text-align:left;">${formattedBody}</div>`:''}</div>`;
+ const storyUrl=`stories/match_reports/${encodeURIComponent(item.id)}.html`;
+ article.innerHTML=`<div class="result-card update-match-card"><span class="result-status">MATCH REPORT</span><h3 style="color:#fff;text-align:center;margin:0 0 14px;">${esc(title)}</h3><div class="result-scoreline"><div class="result-team">DERBY STAR FC</div><div class="result-score">${esc(score)}</div><div class="result-team">${esc(opponent)}</div></div><p class="result-date">${esc(item.match_date||'')}${venue?' · '+esc(venue):''}</p>${safeImage?`<a href="${storyUrl}" aria-label="Read full match report: ${esc(title)}"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;margin:12px auto;"></a>`:''}${formattedBody?`<div class="report-rich-body" style="color:#fff;text-align:left;">${formattedBody}</div>`:''}<p style="text-align:center;margin:14px 0 0;"><a href="${storyUrl}" style="display:inline-block;background:#d9b44a;color:#07133e;padding:10px 18px;border-radius:8px;font-weight:800;text-decoration:none;">Read Full Match Report</a></p></div>`;
  return article;
 }
 
@@ -1491,13 +1545,14 @@ function renderClubUpdateCard(item){
  const image=String(item.image_url||'');
  const safeImage=/^https?:\/\//i.test(image)?image:'';
  const formattedBody=renderBodyContent(body);
- article.innerHTML=`<div class="panel">${safeImage?`<a href="${esc(safeImage)}" target="_blank" rel="noopener noreferrer"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;margin-bottom:14px;"></a>`:''}<h3>${esc(title)}</h3>${formattedBody||'<p class="notice">No additional details provided.</p>'}</div>`;
+ const storyUrl=`stories/club_updates/${encodeURIComponent(item.id)}.html`;
+ article.innerHTML=`<div class="panel">${safeImage?`<a href="${storyUrl}" aria-label="Read full club update: ${esc(title)}"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;margin-bottom:14px;"></a>`:''}<h3>${esc(title)}</h3>${formattedBody||'<p class="notice">No additional details provided.</p>'}<p style="text-align:center;margin:14px 0 0;"><a href="${storyUrl}" style="display:inline-block;background:#d9b44a;color:#07133e;padding:10px 18px;border-radius:8px;font-weight:800;text-decoration:none;">Read Full Club Update</a></p></div>`;
  return article;
 }
 
 async function loadPublicMatchReports(){
  const track=document.getElementById('matchReportsTrack'); if(!db||!track)return;
- const {data,error}=await db.from('match_reports').select('id,title,opponent,match_date,scoreline,venue,body,image_url,published_at,created_at').ilike('status','published').order('match_date',{ascending:false,nullsFirst:false});
+ const {data,error}=await db.from('match_reports').select('id,title,opponent,match_date,scoreline,venue,body,image_url,published_at,created_at').ilike('status','published').order('match_date',{ascending:false});
  if(error){console.error('Could not load published match reports:',error);track.innerHTML='<p class="notice">Match reports could not be loaded. Please try again later.</p>';return;}
  track.innerHTML='';
  (Array.isArray(data)?data:[]).forEach(item=>track.appendChild(renderReportCard(item)));
@@ -1507,7 +1562,7 @@ async function loadPublicMatchReports(){
 
 async function loadPublicClubUpdates(){
  const track=document.getElementById('clubUpdatesTrack'); if(!db||!track)return;
- const {data,error}=await db.from('club_updates').select('id,title,body,image_url,published_at,created_at').ilike('status','published').order('published_at',{ascending:false,nullsFirst:false});
+ const {data,error}=await db.from('club_updates').select('id,title,body,image_url,published_at,created_at').ilike('status','published').order('published_at',{ascending:false});
  if(error){console.error('Could not load published club updates:',error);track.innerHTML='<p class="notice">Club updates could not be loaded. Please try again later.</p>';return;}
  track.innerHTML='';
  (Array.isArray(data)?data:[]).forEach(item=>track.appendChild(renderClubUpdateCard(item)));
@@ -1523,4 +1578,6 @@ loadApproved();
 loadPublicClubNews();
 loadPublicMatchReports();
 loadPublicClubUpdates();
+loadPublicUpcomingFixtures();
+loadPublicLatestResults();
 </script></body></html>
