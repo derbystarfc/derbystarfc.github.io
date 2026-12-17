@@ -4,7 +4,7 @@
   <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07133e">
-<meta name="description" content="Official website of Derby Star FC, established in 2024 in Ota, Ogun State, Nigeria. Discover the club, current active squad, Fasanya Gold Cup 26 registered players, fixtures, results, news and player recruitment information. Fight for Glory.">
+<meta name="description" content="Official website of Derby Star FC, established in 2024 in Ota, Ogun State, Nigeria. Discover the club, all approved squad profiles, Fasanya Gold Cup 26 registered players, fixtures, results, news and player recruitment information. Fight for Glory.">
 <meta name="keywords" content="Derby Star FC, Derby Star Football Club, Derby Star FC Ota, football club Ota, football Ogun State, player recruitment Nigeria">
 <meta name="author" content="Derby Star FC">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -64,7 +64,7 @@
       "@id": "https://derbystarfc.github.io/#website",
       "url": "https://derbystarfc.github.io/",
       "name": "Derby Star FC",
-      "description": "Official club information, history, training schedule, current active squad, Fasanya Gold Cup 26 registered players, fixtures, results, news and player recruitment for Derby Star FC.",
+      "description": "Official club information, history, training schedule, all approved squad profiles, Fasanya Gold Cup 26 registered players, fixtures, results, news and player recruitment for Derby Star FC.",
       "inLanguage": "en",
       "publisher": {
         "@id": "https://derbystarfc.github.io/#club"
@@ -625,9 +625,9 @@ td:first-child{font-weight:800;color:#07133e}
   <div class="section-head">
     <div>
       <div class="kicker">THE TEAM</div>
-      <h2>OUR ACTIVE SQUAD</h2>
+      <h2>OUR SQUAD</h2>
     </div>
-    <p>Current active players representing Derby Star FC. Competition registrations are listed separately below.</p>
+    <p>View all approved Derby Star FC player profiles.</p>
   </div>
 
   <div id="publicSquad" class="grid squad-grid">
@@ -1219,19 +1219,8 @@ async function loadApproved(){
  if(!db){showProfiles([]);fillPlayerSelectors();return;}
  const {data,error}=await db.from('player_applications').select('id,full_name,position,preferred_foot,previous_club,bio,photo_url').eq('status','APPROVED').order('created_at',{ascending:false});
  if(error){console.error(error);return;}
- // Public homepage squad: only the current active 20-player squad confirmed by club management.
- // This does not delete or alter any Supabase application records.
- const activeSquadNames = new Set([
-  'ADEBISI TIMILEYIN','AYOKUNLE STEPHEN',
-  'DAISI OLAMILEKAN','EMEKA MIRACLE','BUSARI YAHYAH','AKINTUNDE IDOWU',
-  'ONIFADE USMAN','AYOOLA PRUDENT','FOLORUNSHO FEMI',
-  'ADERIBIGBE SAMUEL','TAJUDEEN OLALEKAN','MESHACK TOMS','ADEYEMI','OLAGBENRO WASIU',
-  'IRETUNDE ODUNAYO','AYODEJI OLAMILEKAN','GBADEBO OLUWATOBILOBA',
-  'OLUSOJI EMMANUEL','ADEKUNLE ALABI','ISAK'
- ]);
- const visibleProfiles = (data||[]).filter(p =>
-  activeSquadNames.has(String(p.full_name||'').trim().toUpperCase())
- );
+ // Display every management-approved player in the squad list.
+ const visibleProfiles = (data||[]).slice();
 
  // Public squad order: Goalkeeper, Defender, Midfielder, then Forward.
  const positionRank = position => {
