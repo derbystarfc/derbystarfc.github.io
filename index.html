@@ -739,15 +739,15 @@ td:first-child{font-weight:800;color:#07133e}
     <div class="club-news-track" id="latestResultsTrack" aria-live="polite">
 
       <!-- LATEST RESULT -->
-      <article class="club-news-slide" data-date="2026-12-14">
+      <article class="club-news-slide" data-date="2026-12-17">
         <div class="result-card">
           <span class="result-status">FULL-TIME</span>
           <div class="result-scoreline">
-            <div class="result-team">SANGO ALL STARS</div>
-            <div class="result-score">1 - 2</div>
+            <div class="result-team">GREAT VISION</div>
+            <div class="result-score">0 - 1</div>
             <div class="result-team">DERBY STAR FC</div>
           </div>
-          <p class="result-date">Monday, 14 December 2026</p>
+          <p class="result-date">Thursday, 17 December 2026</p>
         </div>
       </article>
 
@@ -1505,7 +1505,7 @@ async function loadPublicLatestResults(){
  const track=document.getElementById('latestResultsTrack');
  if(!db||!track)return;
  const {data,error}=await db.from('team_match_stats')
-  .select('match_date,opponent,venue,derby_goals,opponent_goals,derby_home')
+  .select('match_date,opponent,venue,derby_goals,opponent_goals,home_away')
   .order('match_date',{ascending:false});
  if(error){console.error('Could not load latest team results:',error);return;}
  const rows=Array.isArray(data)?data:[];
@@ -1515,7 +1515,7 @@ async function loadPublicLatestResults(){
   const slide=document.createElement('article');
   slide.className='club-news-slide';slide.dataset.date=item.match_date||'';
   const date=item.match_date?new Date(item.match_date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
-  const derbyHome=item.derby_home!==false;
+  const derbyHome=(item.home_away||'home')==='home';
   const homeTeam=derbyHome?'DERBY STAR FC':String(item.opponent||'OPPONENT').toUpperCase();
   const awayTeam=derbyHome?String(item.opponent||'OPPONENT').toUpperCase():'DERBY STAR FC';
   // Treat a missing score as 0 for completed results.
@@ -1557,7 +1557,7 @@ function renderReportCard(item){
  const title=String(item.title||'Match Report');
  const opponent=String(item.opponent||'Opponent');
  const score=String(item.scoreline||'');
- const derbyHome=item.derby_home!==false;
+ const derbyHome=(item.home_away||'home')==='home';
  const homeTeam=derbyHome?'DERBY STAR FC':opponent.toUpperCase();
  const awayTeam=derbyHome?opponent.toUpperCase():'DERBY STAR FC';
  const venue=String(item.venue||'');
@@ -1585,8 +1585,8 @@ function renderClubUpdateCard(item){
 
 async function loadPublicMatchReports(){
  const track=document.getElementById('matchReportsTrack'); if(!db||!track)return;
- const {data,error}=await db.from('match_reports').select('id,title,opponent,match_date,scoreline,venue,body,image_url,published_at,created_at,derby_home').ilike('status','published').order('match_date',{ascending:false});
- if(error){console.error('Could not load published match reports:',error);track.innerHTML='<p class="notice">Match reports could not be loaded. Please try again later.</p>';return;}
+ const {data,error}=await db.from('match_reports').select('id,title,opponent,match_date,scoreline,venue,body,image_url,published_at,created_at,home_away').ilike('status','published').order('match_date',{ascending:false});
+ if(error){console.error('Could not load published match reports:',error);return;}
  track.innerHTML='';
  (Array.isArray(data)?data:[]).forEach(item=>track.appendChild(renderReportCard(item)));
  if(!track.children.length)track.innerHTML='<p class="notice">No published match reports yet.</p>';
