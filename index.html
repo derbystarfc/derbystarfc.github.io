@@ -1496,20 +1496,18 @@ async function loadPublicUpcomingFixtures(){
 async function loadPublicLatestResults(){
  const track=document.getElementById('latestResultsTrack');
  if(!db||!track)return;
- const {data,error}=await db.from('match_reports')
-  .select('id,title,opponent,match_date,scoreline,venue,published_at,created_at')
-  .ilike('status','published')
+ const {data,error}=await db.from('team_match_stats')
+  .select('match_date,opponent,venue,derby_goals,opponent_goals')
   .order('match_date',{ascending:false});
- if(error){console.error('Could not load latest published results:',error);return;}
+ if(error){console.error('Could not load latest team results:',error);return;}
  const rows=Array.isArray(data)?data:[];
  if(!rows.length)return;
  track.innerHTML='';
  rows.forEach(item=>{
-  const storyUrl=`stories/match_reports/${encodeURIComponent(item.id)}.html`;
   const slide=document.createElement('article');
-  slide.className='club-news-slide';slide.dataset.date=item.match_date||item.published_at||item.created_at||'';
+  slide.className='club-news-slide';slide.dataset.date=item.match_date||'';
   const date=item.match_date?new Date(item.match_date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
-  slide.innerHTML=`<a href="${storyUrl}" aria-label="Read full match report: ${esc(item.title||'Match result')} " style="display:block;text-decoration:none;color:inherit;"><div class="result-card"><span class="result-status">FULL-TIME · VIEW REPORT</span><div class="result-scoreline"><div class="result-team">DERBY STAR FC</div><div class="result-score">${esc(item.scoreline||'—')}</div><div class="result-team">${esc(item.opponent||'OPPONENT')}</div></div><p class="result-date">${esc(date)}${item.venue?' · '+esc(item.venue):''}</p><p style="text-align:center;margin:12px 0 0;color:#d9b44a;font-weight:800;">OPEN FULL MATCH REPORT →</p></div></a>`;
+  slide.innerHTML=`<div class="result-card"><span class="result-status">FULL-TIME</span><div class="result-scoreline"><div class="result-team">DERBY STAR FC</div><div class="result-score">${esc(item.derby_goals)} – ${esc(item.opponent_goals)}</div><div class="result-team">${esc(item.opponent||'OPPONENT')}</div></div><p class="result-date">${esc(date)}${item.venue?' · '+esc(item.venue):''}</p></div>`;
   track.appendChild(slide);
  });
  setupDatabaseCarousel('latestResultsTrack','resultsPrev','resultsNext','resultsPosition');
