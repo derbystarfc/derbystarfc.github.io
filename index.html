@@ -475,24 +475,25 @@ td:first-child{font-weight:800;color:#07133e}
   grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
   align-items: center;
   justify-content: center;
-  gap: clamp(5px,2vw,14px);
+  gap: clamp(5px,2vw,16px);
   width: 100%;
 }
 .result-team {
   min-width: 0;
-  font-size: clamp(10px,2.5vw,14px);
-  line-height: 1.25;
+  font-size: clamp(10px,2.4vw,15px);
   font-weight: 900;
   color: #fff;
   overflow-wrap: anywhere;
 }
+.result-team:first-child { text-align: right; }
+.result-team:last-child { text-align: left; }
 .result-score {
-  font-size: clamp(27px, 7vw, 48px);
-  line-height: 1;
+  font-size: clamp(26px, 7vw, 48px);
+  line-height: 1.1;
   font-weight: 950;
   color: #facc15;
   white-space: nowrap;
-  letter-spacing: -.04em;
+  flex: 0 0 auto;
 }
 .result-date {
   color: #dce3f5;
@@ -519,7 +520,12 @@ td:first-child{font-weight:800;color:#07133e}
 .result-scorers strong {
   color: #facc15;
 }
-@media(max-width:480px) { .result-card{padding:22px 10px;} .result-team{font-size:10px;} .result-score{font-size:clamp(27px,8vw,34px);} }
+@media(max-width:480px) {
+  .result-card { padding: 22px 10px; }
+  .result-scoreline { gap: 5px; }
+  .result-team { font-size: 10px; }
+  .result-score { font-size: clamp(25px, 7vw, 32px); }
+}
 
 
 /* TEXT-BASED CLUB UPDATES — MATCHES THE LATEST RESULTS SCORECARD */
@@ -727,6 +733,7 @@ td:first-child{font-weight:800;color:#07133e}
 </div>
 <div class="panel">
   <h3>Latest Results</h3>
+  <p><a class="btn" href="latest-results.html">VIEW ALL MATCH RESULTS</a></p>
 
   <div class="club-news-carousel" id="latestResultsCarousel" aria-label="Latest match results">
     <div class="club-news-track" id="latestResultsTrack" aria-live="polite">
@@ -787,7 +794,6 @@ td:first-child{font-weight:800;color:#07133e}
       <span id="resultsPosition" aria-live="polite">1 / 4</span>
       <button type="button" id="resultsNext" aria-label="Next match result">Next ›</button>
     </div>
-    <p style="text-align:center;margin:16px 0 0;"><a class="btn" href="latest-results.html">VIEW ALL LATEST RESULTS</a></p>
   </div>
 </div>
 <div class="panel" id="match-reports-section">
@@ -1499,7 +1505,7 @@ async function loadPublicLatestResults(){
  const track=document.getElementById('latestResultsTrack');
  if(!db||!track)return;
  const {data,error}=await db.from('team_match_stats')
-  .select('match_date,opponent,venue,derby_goals,opponent_goals,home_away')
+  .select('match_date,opponent,venue,derby_goals,opponent_goals,derby_home')
   .order('match_date',{ascending:false});
  if(error){console.error('Could not load latest team results:',error);return;}
  const rows=Array.isArray(data)?data:[];
@@ -1509,12 +1515,13 @@ async function loadPublicLatestResults(){
   const slide=document.createElement('article');
   slide.className='club-news-slide';slide.dataset.date=item.match_date||'';
   const date=item.match_date?new Date(item.match_date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
-  const derbyHome=(item.home_away||'home')==='home';
-  const homeName=derbyHome?'DERBY STAR FC':(item.opponent||'OPPONENT');
-  const awayName=derbyHome?(item.opponent||'OPPONENT'):'DERBY STAR FC';
-  const homeGoals=derbyHome?item.derby_goals:item.opponent_goals;
-  const awayGoals=derbyHome?item.opponent_goals:item.derby_goals;
-  slide.innerHTML=`<div class="result-card"><span class="result-status">FULL-TIME</span><div class="result-scoreline"><div class="result-team">${esc(homeName)}</div><div class="result-score">${esc(homeGoals)} – ${esc(awayGoals)}</div><div class="result-team">${esc(awayName)}</div></div><p class="result-date">${esc(date)}${item.venue?' · '+esc(item.venue):''}</p></div>`;
+  const derbyHome=item.derby_home!==false;
+  const homeTeam=derbyHome?'DERBY STAR FC':String(item.opponent||'OPPONENT').toUpperCase();
+  const awayTeam=derbyHome?String(item.opponent||'OPPONENT').toUpperCase():'DERBY STAR FC';
+  // Treat a missing score as 0 for completed results.
+  const homeGoals=(derbyHome?item.derby_goals:item.opponent_goals) ?? 0;
+  const awayGoals=(derbyHome?item.opponent_goals:item.derby_goals) ?? 0;
+  slide.innerHTML=`<div class="result-card"><span class="result-status">FULL-TIME</span><div class="result-scoreline"><div class="result-team">${esc(homeTeam)}</div><div class="result-score">${esc(homeGoals)} – ${esc(awayGoals)}</div><div class="result-team">${esc(awayTeam)}</div></div><p class="result-date">${esc(date)}${item.venue?' · '+esc(item.venue):''}</p></div>`;
   track.appendChild(slide);
  });
  setupDatabaseCarousel('latestResultsTrack','resultsPrev','resultsNext','resultsPosition');
@@ -1550,15 +1557,15 @@ function renderReportCard(item){
  const title=String(item.title||'Match Report');
  const opponent=String(item.opponent||'Opponent');
  const score=String(item.scoreline||'');
+ const derbyHome=item.derby_home!==false;
+ const homeTeam=derbyHome?'DERBY STAR FC':opponent.toUpperCase();
+ const awayTeam=derbyHome?opponent.toUpperCase():'DERBY STAR FC';
  const venue=String(item.venue||'');
  const body=String(item.body||'');
  const image=String(item.image_url||'');
  const safeImage=/^https?:\/\//i.test(image)?image:'';
  const formattedBody=renderBodyContent(body);
- const derbyHome=(item.home_away||'home')==='home';
- const homeName=derbyHome?'DERBY STAR FC':opponent;
- const awayName=derbyHome?opponent:'DERBY STAR FC';
- article.innerHTML=`<div class="result-card update-match-card"><span class="result-status">MATCH REPORT</span><h3 style="color:#fff;text-align:center;margin:0 0 14px;">${esc(title)}</h3><div class="result-scoreline"><div class="result-team">${esc(homeName)}</div><div class="result-score">${esc(score)}</div><div class="result-team">${esc(awayName)}</div></div><p class="result-date">${esc(item.match_date||'')}${venue?' · '+esc(venue):''}</p>${safeImage?`<img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;margin:12px auto;">`:''}${formattedBody?`<div class="report-rich-body" style="color:#fff;text-align:left;">${formattedBody}</div>`:''}<p style="text-align:center;margin:14px 0 0;"><button type="button" class="read-full-story" style="display:inline-block;background:#d9b44a;color:#07133e;padding:10px 18px;border:0;border-radius:8px;font-weight:800;cursor:pointer;">Read Full Match Report</button></p></div>`;
+ article.innerHTML=`<div class="result-card update-match-card"><span class="result-status">MATCH REPORT</span><h3 style="color:#fff;text-align:center;margin:0 0 14px;">${esc(title)}</h3><div class="result-scoreline"><div class="result-team">${esc(homeTeam)}</div><div class="result-score">${esc(score)}</div><div class="result-team">${esc(awayTeam)}</div></div><p class="result-date">${esc(item.match_date||'')}${venue?' · '+esc(venue):''}</p>${safeImage?`<img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;height:auto;max-height:520px;object-fit:contain;display:block;border-radius:10px;margin:12px auto;">`:''}${formattedBody?`<div class="report-rich-body" style="color:#fff;text-align:left;">${formattedBody}</div>`:''}<p style="text-align:center;margin:14px 0 0;"><button type="button" class="read-full-story" style="display:inline-block;background:#d9b44a;color:#07133e;padding:10px 18px;border:0;border-radius:8px;font-weight:800;cursor:pointer;">Read Full Match Report</button></p></div>`;
  article.querySelector('.read-full-story').addEventListener('click',()=>openFullArticle(title,formattedBody,safeImage));
  return article;
 }
@@ -1578,7 +1585,7 @@ function renderClubUpdateCard(item){
 
 async function loadPublicMatchReports(){
  const track=document.getElementById('matchReportsTrack'); if(!db||!track)return;
- const {data,error}=await db.from('match_reports').select('id,title,opponent,match_date,scoreline,venue,body,image_url,published_at,created_at,home_away').ilike('status','published').order('match_date',{ascending:false});
+ const {data,error}=await db.from('match_reports').select('id,title,opponent,match_date,scoreline,venue,body,image_url,published_at,created_at,derby_home').ilike('status','published').order('match_date',{ascending:false});
  if(error){console.error('Could not load published match reports:',error);track.innerHTML='<p class="notice">Match reports could not be loaded. Please try again later.</p>';return;}
  track.innerHTML='';
  (Array.isArray(data)?data:[]).forEach(item=>track.appendChild(renderReportCard(item)));
