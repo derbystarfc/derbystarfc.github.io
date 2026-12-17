@@ -1174,7 +1174,7 @@ if (lightbox) {
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape') closePhotoViewer();
 });
-const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const PLAYERS_PER_PAGE = 10;
 let approvedPlayers = [];
