@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07133e">
+<meta name="description" content="View all official Derby Star FC match results. Follow the latest scores, opponents, match dates and venues. Derby Star FC, Ota, Ogun State, Nigeria. Fight for Glory.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://derbystarfc.github.io/latest-results.html">
+<link rel="icon" href="https://derbystarfc.github.io/derby-star-fc-crest.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Latest Match Results | Derby Star FC">
+<meta property="og:description" content="All official Derby Star FC match results, scores and match details.">
+<meta property="og:url" content="https://derbystarfc.github.io/latest-results.html">
+<meta property="og:image" content="https://derbystarfc.github.io/derby-star-fc-crest.png">
+<title>Latest Match Results | Derby Star FC</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#101b42;background:#f2f4f8}*{box-sizing:border-box}body{margin:0}.top{background:#07133e;color:#fff;border-bottom:5px solid #ed1c2e;padding:22px 16px}.top-inner{max-width:1050px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:900;letter-spacing:.09em;font-size:20px}.brand small{display:block;color:#cbd5ef;font-size:12px;letter-spacing:.2em;margin-top:6px}.top a{color:#fff;text-decoration:none}.wrap{max-width:1050px;margin:28px auto;padding:0 16px}.intro,.result{background:#fff;border:1px solid #e0e5ef;border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 5px 20px #07133e0a}.intro h1{margin:0 0 8px;font-size:clamp(26px,5vw,38px);color:#07133e}.intro p{color:#66718a;line-height:1.6;margin:0}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.toolbar input{flex:1;min-width:180px;padding:12px;border:1px solid #ccd4e3;border-radius:8px;font:inherit}.toolbar a,.back{display:inline-block;background:#07133e;color:white;text-decoration:none;border-radius:8px;padding:12px 16px;font-weight:800}.result{background:#07133e;color:#fff;text-align:center;padding:24px 16px}.status{display:inline-block;background:#facc15;color:#07133e;border-radius:22px;padding:9px 20px;font-weight:900;font-size:13px;margin-bottom:22px}.scoreline{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(6px,2vw,18px);align-items:center}.team{min-width:0;font-size:clamp(11px,2.5vw,17px);font-weight:900;overflow-wrap:anywhere}.team:first-child{text-align:right}.team:last-child{text-align:left}.score{color:#facc15;font-size:clamp(28px,7vw,48px);font-weight:950;white-space:nowrap;line-height:1.1}.details{color:#c8d1e7;font-size:14px;line-height:1.6;margin:18px 0 0}.empty{background:#fff;border:1px solid #e0e5ef;border-radius:12px;padding:20px;color:#66718a}.count{font-size:13px;color:#66718a;margin:0 0 14px}.footer{text-align:center;color:#778199;padding:24px 16px;font-size:13px}
+@media(max-width:420px){.result{padding:22px 10px}.team{font-size:10px}.score{font-size:clamp(25px,7vw,32px)}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"CollectionPage","name":"Latest Match Results | Derby Star FC","url":"https://derbystarfc.github.io/latest-results.html","description":"All official Derby Star FC match results, scores and match details.","isPartOf":{"@type":"WebSite","name":"Derby Star FC","url":"https://derbystarfc.github.io/"}}
+</script>
+</head>
+<body>
+<header class="top"><div class="top-inner"><a class="brand" href="index.html">DERBY STAR FC<small>FIGHT FOR GLORY</small></a><a href="index.html">HOME</a></div></header>
+<main class="wrap">
+<section class="intro"><h1>Latest Match Results</h1><p>Official Derby Star FC match results, listed with the newest matches first. Scores are shown in the correct home-and-away order.</p><div class="toolbar"><input id="resultSearch" type="search" placeholder="Search opponent, date or venue" aria-label="Search match results"><a href="index.html">Back to homepage</a></div></section>
+<p class="count" id="resultCount" aria-live="polite">Loading match results…</p>
+<section id="resultsList" aria-live="polite"><p class="empty">Loading official match results…</p></section>
+</main>
+<footer class="footer">DERBY STAR FC · FIGHT FOR GLORY · Ota, Ogun State, Nigeria</footer>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const db=createClient('https://naeobofkxydobzdzhsiq.supabase.co','sb_publishable_5tTsV1siTHRheib-qVcIdA__MuP49w6');
+const host=document.getElementById('resultsList'),count=document.getElementById('resultCount'),search=document.getElementById('resultSearch');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rows=[];
+function render(){const q=search.value.trim().toLowerCase();const filtered=rows.filter(r=>[r.opponent,r.match_date,r.venue].some(v=>String(v||'').toLowerCase().includes(q)));count.textContent=`${filtered.length} match result${filtered.length===1?'':'s'}${q?' found':''}`;if(!filtered.length){host.innerHTML='<p class="empty">No match results match your search.</p>';return;}host.innerHTML=filtered.map(r=>{const derbyHome=(r.home_away||'home')==='home';const home=derbyHome?'DERBY STAR FC':String(r.opponent||'OPPONENT').toUpperCase();const away=derbyHome?String(r.opponent||'OPPONENT').toUpperCase():'DERBY STAR FC';const hg=(derbyHome?r.derby_goals:r.opponent_goals)??0;const ag=(derbyHome?r.opponent_goals:r.derby_goals)??0;const date=r.match_date?new Date(r.match_date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Date not available';return `<article class="result"><span class="status">FULL-TIME</span><div class="scoreline"><div class="team">${esc(home)}</div><div class="score">${esc(hg)} – ${esc(ag)}</div><div class="team">${esc(away)}</div></div><p class="details">${esc(date)}${r.venue?' · '+esc(r.venue):''}</p></article>`;}).join('');}
+async function load(){const {data,error}=await db.from('team_match_stats').select('match_date,opponent,venue,derby_goals,opponent_goals,home_away').order('match_date',{ascending:false});if(error){console.error(error);count.textContent='';host.innerHTML='<p class="empty">Match results are temporarily unavailable. Please try again later.</p>';return;}rows=data||[];render();}
+search.addEventListener('input',render);load();
+</script>
+</body>
+</html>
