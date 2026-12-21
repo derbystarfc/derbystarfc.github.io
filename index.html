@@ -731,6 +731,20 @@ td:first-child{font-weight:800;color:#07133e}
     </div>
   </div>
 </div>
+<div class="panel" id="matchHistoryPanel">
+  <h3>Match History</h3>
+  <p class="notice">Fixtures move here automatically after kick-off. Postponed and cancelled matches remain listed with their status.</p>
+  <div class="club-news-carousel" id="matchHistoryCarousel" aria-label="Match history">
+    <div class="club-news-track" id="matchHistoryTrack" aria-live="polite">
+      <p class="notice">Loading match history…</p>
+    </div>
+    <div class="club-news-controls">
+      <button type="button" id="historyPrev" aria-label="Previous match history item">‹ Prev</button>
+      <span id="historyPosition" aria-live="polite">0 / 0</span>
+      <button type="button" id="historyNext" aria-label="Next match history item">Next ›</button>
+    </div>
+  </div>
+</div>
 <div class="panel">
   <h3>Latest Results</h3>
   <p><a class="btn" href="latest-results.html">VIEW ALL MATCH RESULTS</a></p>
@@ -1472,35 +1486,58 @@ function setupDatabaseCarousel(trackId, previousId, nextId, positionId){
 }
 
 
+function fixtureHasStarted(item){
+ const date=String(item.match_date||'');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return false;
+ const time=String(item.kick_off||'').trim();
+ const localDate=new Date(date+'T'+(time&&/^\d{2}:\d{2}/.test(time)?time.slice(0,5):'23:59')+':00');
+ return !Number.isNaN(localDate.getTime())&&localDate.getTime()<=Date.now();
+}
+function fixtureDisplayDate(value){
+ return value?new Date(value+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Date to be confirmed';
+}
+function renderFixtureCard(item,history){
+ const title=`Derby Star FC vs ${item.opponent||'Opponent'}`;
+ const storyUrl=`stories/upcoming_fixtures/${encodeURIComponent(item.id)}.html`;
+ const image=String(item.image_url||'');
+ const safeImage=/^https?:\/\//i.test(image)?image:'';
+ const status=String(item.match_status||'SCHEDULED').toUpperCase();
+ const label=status==='POSTPONED'?'POSTPONED':status==='CANCELLED'?'CANCELLED':status==='PLAYED'?'PLAYED':history?'AWAITING RESULT':'UPCOMING';
+ const note=item.status_note?`<p><strong>Note:</strong> ${esc(item.status_note)}</p>`:'';
+ const rescheduled=item.rescheduled_date?`<p><strong>Rescheduled date:</strong> ${esc(fixtureDisplayDate(item.rescheduled_date))}</p>`:'';
+ const date=fixtureDisplayDate(item.match_date);
+ const slide=document.createElement('article');
+ slide.className='club-news-slide';slide.dataset.date=item.match_date||'';
+ slide.innerHTML=`<div class="panel"><span class="result-status">${label}</span>${safeImage?`<a href="${storyUrl}" aria-label="Read full fixture: ${esc(title)}"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;max-height:420px;object-fit:contain;border-radius:10px;"></a>`:''}<h4>${esc(title)}</h4><p><strong>Date:</strong> ${esc(date)}</p><p><strong>Kick-off:</strong> ${esc(item.kick_off||'To be confirmed')}<br><strong>Venue:</strong> ${esc(item.venue||'To be confirmed')}</p>${note}${rescheduled}${renderBodyContent(item.description||'')}<p style="text-align:center;margin-top:14px;"><a class="btn" href="${storyUrl}">VIEW FULL FIXTURE</a></p></div>`;
+ return slide;
+}
 async function loadPublicUpcomingFixtures(){
  const track=document.getElementById('upcomingFixturesTrack');
+ const historyTrack=document.getElementById('matchHistoryTrack');
  if(!db||!track)return;
  const {data,error}=await db.from('upcoming_fixtures')
-  .select('id,opponent,match_date,kick_off,venue,description,image_url,published_at,created_at')
+  .select('id,opponent,match_date,kick_off,venue,description,image_url,published_at,created_at,match_status,status_note,rescheduled_date')
   .ilike('status','published')
-  .gte('match_date',new Date().toISOString().slice(0,10))
   .order('match_date',{ascending:true});
- if(error){console.error('Could not load published upcoming fixtures:',error);return;}
+ if(error){console.error('Could not load published fixtures:',error);track.innerHTML='<p class="notice">Fixtures could not be loaded.</p>';if(historyTrack)historyTrack.innerHTML='<p class="notice">Match history could not be loaded.</p>';return;}
  const rows=Array.isArray(data)?data:[];
- if(!rows.length){
-  track.innerHTML='<p class="notice">No upcoming fixtures have been published yet.</p>';
- }else{
-  track.innerHTML='';
-  rows.forEach(item=>{
-   const title=`Derby Star FC vs ${item.opponent||'Opponent'}`;
-   const storyUrl=`stories/upcoming_fixtures/${encodeURIComponent(item.id)}.html`;
-   const image=String(item.image_url||'');
-   const safeImage=/^https?:\/\//i.test(image)?image:'';
-   const date=item.match_date?new Date(item.match_date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Date to be confirmed';
-   const slide=document.createElement('article');
-   slide.className='club-news-slide';slide.dataset.date=item.match_date||item.published_at||item.created_at||'';
-   slide.innerHTML=`<div class="panel">${safeImage?`<a href="${storyUrl}" aria-label="Read full fixture: ${esc(title)}"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;max-height:420px;object-fit:contain;border-radius:10px;"></a>`:''}<h4>${esc(title)}</h4><p><strong>Date:</strong> ${esc(date)}</p><p><strong>Kick-off:</strong> ${esc(item.kick_off||'To be confirmed')}<br><strong>Venue:</strong> ${esc(item.venue||'To be confirmed')}</p>${renderBodyContent(item.description||'')}<p style="text-align:center;margin-top:14px;"><a class="btn" href="${storyUrl}">VIEW FULL FIXTURE</a></p></div>`;
-   track.appendChild(slide);
-  });
- }
+ const upcoming=[],history=[];
+ rows.forEach(item=>{
+  const status=String(item.match_status||'SCHEDULED').toUpperCase();
+  if(status==='POSTPONED'||status==='CANCELLED'||status==='PLAYED'||fixtureHasStarted(item))history.push(item);
+  else upcoming.push(item);
+ });
+ track.innerHTML='';
+ if(!upcoming.length)track.innerHTML='<p class="notice">No upcoming fixtures have been published yet.</p>';
+ else upcoming.forEach(item=>track.appendChild(renderFixtureCard(item,false)));
  setupDatabaseCarousel('upcomingFixturesTrack','fixturesPrev','fixturesNext','fixturesPosition');
+ if(historyTrack){
+  historyTrack.innerHTML='';
+  if(!history.length)historyTrack.innerHTML='<p class="notice">No matches in history yet.</p>';
+  else history.sort((a,b)=>String(b.match_date||'').localeCompare(String(a.match_date||''))).forEach(item=>historyTrack.appendChild(renderFixtureCard(item,true)));
+  setupDatabaseCarousel('matchHistoryTrack','historyPrev','historyNext','historyPosition');
+ }
 }
-
 async function loadPublicLatestResults(){
  const track=document.getElementById('latestResultsTrack');
  if(!db||!track)return;
