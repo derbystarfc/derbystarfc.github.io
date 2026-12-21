@@ -1502,13 +1502,13 @@ function renderFixtureCard(item,history){
  const image=String(item.image_url||'');
  const safeImage=/^https?:\/\//i.test(image)?image:'';
  const status=String(item.match_status||'SCHEDULED').toUpperCase();
- const label=status==='POSTPONED'?'POSTPONED':status==='CANCELLED'?'CANCELLED':status==='PLAYED'?'PLAYED':history?'AWAITING RESULT':'UPCOMING';
+ const label=status==='POSTPONED'?'POSTPONED':status==='CANCELLED'?'CANCELLED':status==='PLAYED'?'PLAYED':'';
  const note=item.status_note?`<p><strong>Note:</strong> ${esc(item.status_note)}</p>`:'';
  const rescheduled=item.rescheduled_date?`<p><strong>Rescheduled date:</strong> ${esc(fixtureDisplayDate(item.rescheduled_date))}</p>`:'';
  const date=fixtureDisplayDate(item.match_date);
  const slide=document.createElement('article');
  slide.className='club-news-slide';slide.dataset.date=item.match_date||'';
- slide.innerHTML=`<div class="panel"><span class="result-status">${label}</span>${safeImage?`<a href="${storyUrl}" aria-label="Read full fixture: ${esc(title)}"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;max-height:420px;object-fit:contain;border-radius:10px;"></a>`:''}<h4>${esc(title)}</h4><p><strong>Date:</strong> ${esc(date)}</p><p><strong>Kick-off:</strong> ${esc(item.kick_off||'To be confirmed')}<br><strong>Venue:</strong> ${esc(item.venue||'To be confirmed')}</p>${note}${rescheduled}${renderBodyContent(item.description||'')}<p style="text-align:center;margin-top:14px;"><a class="btn" href="${storyUrl}">VIEW FULL FIXTURE</a></p></div>`;
+ slide.innerHTML=`<div class="panel">${label?`<span class="result-status">${label}</span>`:''}${safeImage?`<a href="${storyUrl}" aria-label="Read full fixture: ${esc(title)}"><img src="${esc(safeImage)}" alt="${esc(title)}" style="width:100%;max-height:420px;object-fit:contain;border-radius:10px;"></a>`:''}<h4>${esc(title)}</h4><p><strong>Date:</strong> ${esc(date)}</p><p><strong>Kick-off:</strong> ${esc(item.kick_off||'To be confirmed')}<br><strong>Venue:</strong> ${esc(item.venue||'To be confirmed')}</p>${note}${rescheduled}${renderBodyContent(item.description||'')}<p style="text-align:center;margin-top:14px;"><a class="btn" href="${storyUrl}">VIEW FULL FIXTURE</a></p></div>`;
  return slide;
 }
 async function loadPublicUpcomingFixtures(){
